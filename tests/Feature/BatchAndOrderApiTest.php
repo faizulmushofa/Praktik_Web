@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Batch;
+use App\Models\User;
+use App\Services\JwtService;
 use Database\Seeders\BatchSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -8,6 +10,9 @@ uses(RefreshDatabase::class);
 
 beforeEach(function () {
     $this->seed(BatchSeeder::class);
+
+    $user = User::factory()->create();
+    $this->withToken(app(JwtService::class)->generateToken($user));
 });
 
 test('can list all batches via api', function () {

@@ -53,7 +53,7 @@ class BatchApiController extends Controller
             'roaster_note' => ['required', 'string'],
             'roaster_verifier' => ['required', 'string', 'max:100'],
             'scores' => ['required', 'array'],
-            'timeline' => ['required', 'array'],
+            'timeline' => ['present', 'array'],
         ]);
 
         $validated['kode'] = strtoupper(trim($validated['kode']));

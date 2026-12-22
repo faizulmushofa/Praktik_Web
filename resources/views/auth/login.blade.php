@@ -205,7 +205,7 @@
             showFeedback('Fitur reset kata sandi akan tersedia setelah integrasi backend.', false);
         });
 
-        document.getElementById('login-form')?.addEventListener('submit', (e) => {
+        document.getElementById('login-form')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('login-email').value.trim();
             const password = document.getElementById('login-password').value;
@@ -219,7 +219,33 @@
                 return;
             }
 
-            showFeedback('Form login siap! Tampilan frontend berhasil divalidasi untuk ' + email + '.', false);
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showFeedback(data.message || 'Gagal masuk. Periksa kembali email dan kata sandi Anda.');
+                    return;
+                }
+
+                localStorage.setItem('kopi_anom_token', data.access_token);
+                localStorage.setItem('kopi_anom_user', JSON.stringify(data.user));
+                showFeedback('Berhasil masuk sebagai ' + data.user.name + '. Mengalihkan ke beranda...', false);
+
+                setTimeout(() => {
+                    window.location.href = '{{ route('beranda') }}';
+                }, 700);
+            } catch {
+                showFeedback('Tidak dapat terhubung ke server. Silakan coba lagi.');
+            }
         });
     </script>
 </body>

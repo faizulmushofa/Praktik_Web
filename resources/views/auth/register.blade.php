@@ -256,11 +256,12 @@
             feedbackBox.classList.remove('hidden');
         };
 
-        document.getElementById('register-form')?.addEventListener('submit', (e) => {
+        document.getElementById('register-form')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const name = document.getElementById('reg-name').value.trim();
             const email = document.getElementById('reg-email').value.trim();
             const phone = document.getElementById('reg-phone').value.trim();
+            const role = document.querySelector('input[name="role"]:checked')?.value || 'pelanggan';
             const password = document.getElementById('reg-password').value;
             const confirm = document.getElementById('reg-password-confirm').value;
             const terms = document.getElementById('reg-terms').checked;
@@ -290,7 +291,41 @@
                 return;
             }
 
-            showFeedback('Pendaftaran frontend valid untuk ' + name + ' (' + email + ').', false);
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        phone,
+                        role,
+                        password,
+                        password_confirmation: confirm,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    const firstError = data.errors ? Object.values(data.errors).flat()[0] : null;
+                    showFeedback(firstError || data.message || 'Gagal mendaftar. Silakan periksa kembali data Anda.');
+                    return;
+                }
+
+                localStorage.setItem('kopi_anom_token', data.access_token);
+                localStorage.setItem('kopi_anom_user', JSON.stringify(data.user));
+                showFeedback('Akun berhasil dibuat untuk ' + data.user.name + '. Mengalihkan ke beranda...', false);
+
+                setTimeout(() => {
+                    window.location.href = '{{ route('beranda') }}';
+                }, 700);
+            } catch {
+                showFeedback('Tidak dapat terhubung ke server. Silakan coba lagi.');
+            }
         });
     </script>
 </body>

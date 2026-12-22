@@ -1,0 +1,363 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Kopi Anom REST API (Week 11 — JWT Authentication)",
+    "version": "1.1.0",
+    "description": "Dokumentasi & pengujian interaktif REST API Kopi Anom dengan autentikasi **JWT Bearer Token (`HS256`)**.\n\n### Cara Tes Cepat (Sesuai Modul Week 11):\n1. Buka **POST `/api/login`** di bawah → klik **Try it out** → klik **Execute** (akun `user@example.com` / `password` sudah terisi otomatis).\n2. Salin nilai **`access_token`** (`eyJhbGci...`) dari Response tanpa tanda kutip.\n3. Klik tombol hijau **Authorize** di kanan atas → tempel token ke kolom **Value** → klik **Authorize** → **Close**.\n4. Sekarang buka **GET `/api/products`** atau **GET `/api/batches`** → klik **Try it out** → **Execute** (`200 OK`).\n5. Untuk tes **No Token (`401`)**, klik **Authorize** → **Logout**. Untuk tes **Invalid Token (`401`)**, isi `invalidtoken` di menu **Authorize**."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Current Laravel Server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "1. Authentication (JWT)",
+      "description": "Login, Register, dan profil user aktif"
+    },
+    {
+      "name": "2. Products (Protected JWT)",
+      "description": "CRUD katalog kopi (wajib Bearer JWT)"
+    },
+    {
+      "name": "3. Batches (Protected JWT)",
+      "description": "CRUD pelacakan micro-batch sangrai (wajib Bearer JWT)"
+    },
+    {
+      "name": "4. Orders",
+      "description": "Checkout publik (POST) dan daftar pesanan terproteksi JWT (GET)"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Tempel kode `access_token` (`eyJhbGci...`) hasil dari `POST /api/login` (tanpa mengetik kata `Bearer`)."
+      }
+    }
+  },
+  "paths": {
+    "/api/login": {
+      "post": {
+        "tags": ["1. Authentication (JWT)"],
+        "summary": "Task 01 — Login & dapatkan JWT token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "example": "user@example.com" },
+                  "password": { "type": "string", "example": "password" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login berhasil, mengembalikan access_token Bearer JWT" },
+          "401": { "description": "Email atau kata sandi salah" },
+          "422": { "description": "Validasi input gagal" }
+        }
+      }
+    },
+    "/api/register": {
+      "post": {
+        "tags": ["1. Authentication (JWT)"],
+        "summary": "Registrasi akun baru & dapatkan JWT token",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "email", "password", "password_confirmation"],
+                "properties": {
+                  "name": { "type": "string", "example": "Budi Santoso" },
+                  "email": { "type": "string", "format": "email", "example": "budi@kopianom.id" },
+                  "phone": { "type": "string", "example": "081234567890" },
+                  "role": { "type": "string", "enum": ["pelanggan", "petani"], "example": "pelanggan" },
+                  "password": { "type": "string", "example": "password123" },
+                  "password_confirmation": { "type": "string", "example": "password123" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Registrasi berhasil & JWT diterbitkan" },
+          "422": { "description": "Validasi input gagal" }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": ["1. Authentication (JWT)"],
+        "summary": "Lihat profil user dari token JWT aktif",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Data user terautentikasi" },
+          "401": { "description": "Unauthenticated / Token is invalid" }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "tags": ["2. Products (Protected JWT)"],
+        "summary": "Task 02 & 03 — Ambil semua produk (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Daftar produk Kopi Anom" },
+          "401": { "description": "Unauthenticated. / Token is invalid." }
+        }
+      },
+      "post": {
+        "tags": ["2. Products (Protected JWT)"],
+        "summary": "Tambah produk baru (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "price"],
+                "properties": {
+                  "name": { "type": "string", "example": "Arabica Semeru Petik Merah" },
+                  "price": { "type": "number", "example": 88000 },
+                  "description": { "type": "string", "example": "Manis gula aren dengan aftertaste bersih." },
+                  "category": { "type": "string", "example": "100% MURNI" },
+                  "origin": { "type": "string", "example": "Malang, Jawa Timur" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Produk berhasil dibuat" },
+          "401": { "description": "Unauthenticated. / Token is invalid." },
+          "422": { "description": "Validasi gagal" }
+        }
+      }
+    },
+    "/api/products/{product}": {
+      "get": {
+        "tags": ["2. Products (Protected JWT)"],
+        "summary": "Detail produk berdasarkan ID (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "product", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Detail produk" },
+          "401": { "description": "Unauthenticated. / Token is invalid." },
+          "404": { "description": "Produk tidak ditemukan" }
+        }
+      },
+      "put": {
+        "tags": ["2. Products (Protected JWT)"],
+        "summary": "Update produk berdasarkan ID (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "product", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "example": "Fine Robusta Malang Spesial" },
+                  "price": { "type": "number", "example": 70000 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Produk diperbarui" },
+          "401": { "description": "Unauthenticated. / Token is invalid." }
+        }
+      },
+      "delete": {
+        "tags": ["2. Products (Protected JWT)"],
+        "summary": "Hapus produk berdasarkan ID (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "product", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
+        ],
+        "responses": {
+          "204": { "description": "Produk dihapus" },
+          "401": { "description": "Unauthenticated. / Token is invalid." }
+        }
+      }
+    },
+    "/api/batches": {
+      "get": {
+        "tags": ["3. Batches (Protected JWT)"],
+        "summary": "Ambil semua micro-batch sangrai (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Daftar batch" },
+          "401": { "description": "Unauthenticated. / Token is invalid." }
+        }
+      },
+      "post": {
+        "tags": ["3. Batches (Protected JWT)"],
+        "summary": "Buat batch sangrai baru (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "kode": "ANOM-09-SMR",
+                  "tab_label": "ANOM-09-SMR: Semeru #09",
+                  "quick_pick": false,
+                  "is_active": true,
+                  "is_archived": false,
+                  "status_type": "available",
+                  "badge_text": "BATCH #09",
+                  "stock_badge": "TERSEDIA",
+                  "stock_remaining": 15,
+                  "stock_total": 25,
+                  "price": 92000,
+                  "title": "Arabica Semeru — Batch #09",
+                  "short_title": "Arabica Semeru #09",
+                  "subtitle": "Petik merah lereng Semeru",
+                  "lokasi": "Dampit, Malang",
+                  "varietas": "Kartika",
+                  "asal_kebun": "1.350 mdpl",
+                  "kadar_air": "11,5%",
+                  "tanggal_roasting": "22 Des 2026",
+                  "puncak_rasa": "s/d 22 Feb 2027",
+                  "thumbnail": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e",
+                  "status_tahap_5": "PUNCAK AROMA",
+                  "tahap_5_desc": "Siap seduh optimal",
+                  "takaran_tubruk": "1,5 Sdm",
+                  "takaran_barista": "1:15",
+                  "flavor_title": "Karakter Seduh",
+                  "flavor_notes": ["Brown Sugar", "Sweet Citrus"],
+                  "roaster_note": "Manis bersih sejak tegukan pertama",
+                  "roaster_verifier": "Head Roaster",
+                  "scores": { "Aroma": 4.5, "Acidity": 4.2, "Sweetness": 4.6, "Body": 4.1, "Clean Finish": 4.5 },
+                  "timeline": []
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Batch berhasil dibuat" },
+          "401": { "description": "Unauthenticated. / Token is invalid." }
+        }
+      }
+    },
+    "/api/batches/{kode}": {
+      "get": {
+        "tags": ["3. Batches (Protected JWT)"],
+        "summary": "Detail batch berdasarkan kode QR (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "kode", "in": "path", "required": true, "schema": { "type": "string", "example": "ANOM-04-ARG" } }
+        ],
+        "responses": {
+          "200": { "description": "Detail batch" },
+          "401": { "description": "Unauthenticated. / Token is invalid." },
+          "404": { "description": "Batch tidak ditemukan" }
+        }
+      },
+      "put": {
+        "tags": ["3. Batches (Protected JWT)"],
+        "summary": "Update stok/data batch berdasarkan kode (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "kode", "in": "path", "required": true, "schema": { "type": "string", "example": "ANOM-04-ARG" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "stock_remaining": { "type": "integer", "example": 12 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Batch diperbarui" },
+          "401": { "description": "Unauthenticated. / Token is invalid." }
+        }
+      },
+      "delete": {
+        "tags": ["3. Batches (Protected JWT)"],
+        "summary": "Hapus batch berdasarkan kode (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "kode", "in": "path", "required": true, "schema": { "type": "string", "example": "ANOM-09-SMR" } }
+        ],
+        "responses": {
+          "200": { "description": "Batch dihapus" },
+          "401": { "description": "Unauthenticated. / Token is invalid." }
+        }
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "tags": ["4. Orders"],
+        "summary": "Daftar semua pesanan masuk (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Daftar pesanan" },
+          "401": { "description": "Unauthenticated. / Token is invalid." }
+        }
+      },
+      "post": {
+        "tags": ["4. Orders"],
+        "summary": "Buat pesanan baru (Publik / Tanpa Token)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "example": {
+                  "customer_name": "Budi Santoso",
+                  "customer_phone": "081234567890",
+                  "customer_address": "Jl. Ijen No. 10, Malang",
+                  "customer_postal_code": "65111",
+                  "source": "web",
+                  "items": [
+                    {
+                      "name": "Arabica Malang #04",
+                      "grind": "Halus - Tubruk",
+                      "weight": "200g",
+                      "price": 85000,
+                      "qty": 1,
+                      "batch_code": "ANOM-04-ARG"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Pesanan berhasil dibuat" },
+          "422": { "description": "Validasi gagal" }
+        }
+      }
+    }
+  }
+}
