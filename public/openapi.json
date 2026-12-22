@@ -146,6 +146,8 @@
                   "name": { "type": "string", "example": "Arabica Semeru Petik Merah" },
                   "price": { "type": "number", "example": 88000 },
                   "description": { "type": "string", "example": "Manis gula aren dengan aftertaste bersih." },
+                  "detail": { "type": "string", "example": "Brown Sugar, Sweet Citrus" },
+                  "image": { "type": "string", "format": "uri", "example": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e", "description": "URL http/https gambar eksternal (gunakan multipart/form-data untuk upload file lokal)" },
                   "category": { "type": "string", "example": "100% MURNI" },
                   "origin": { "type": "string", "example": "Malang, Jawa Timur" }
                 }
@@ -177,6 +179,7 @@
       "put": {
         "tags": ["2. Products (Protected JWT)"],
         "summary": "Update produk berdasarkan ID (Protected JWT)",
+        "description": "Untuk mengganti file gambar lewat `multipart/form-data`, kirim sebagai `POST /api/products/{product}` dengan field `_method=PUT`.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           { "name": "product", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
@@ -184,12 +187,28 @@
         "requestBody": {
           "required": true,
           "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "_method": { "type": "string", "example": "PUT", "description": "Gunakan POST + _method=PUT saat mengirim FormData multipart di PHP/Laravel" },
+                  "name": { "type": "string", "example": "Fine Robusta Malang Spesial" },
+                  "price": { "type": "number", "example": 70000 },
+                  "description": { "type": "string", "example": "Roasting batch terbaru." },
+                  "detail": { "type": "string", "example": "Dark Cocoa, Bold" },
+                  "category": { "type": "string", "example": "100% MURNI" },
+                  "origin": { "type": "string", "example": "Malang, Jawa Timur" },
+                  "image": { "type": "string", "format": "binary", "description": "File gambar baru JPG/PNG/WEBP maksimal 2 MB" }
+                }
+              }
+            },
             "application/json": {
               "schema": {
                 "type": "object",
                 "properties": {
                   "name": { "type": "string", "example": "Fine Robusta Malang Spesial" },
-                  "price": { "type": "number", "example": 70000 }
+                  "price": { "type": "number", "example": 70000 },
+                  "image": { "type": "string", "format": "uri", "example": "https://images.unsplash.com/photo-1559056199-641a0ac8b55e", "description": "URL http/https gambar eksternal" }
                 }
               }
             }
@@ -197,7 +216,8 @@
         },
         "responses": {
           "200": { "description": "Produk diperbarui" },
-          "401": { "description": "Unauthenticated. / Token is invalid." }
+          "401": { "description": "Unauthenticated. / Token is invalid." },
+          "422": { "description": "Validasi gagal" }
         }
       },
       "delete": {
@@ -371,6 +391,27 @@
         "responses": {
           "201": { "description": "Pesanan berhasil dibuat" },
           "422": { "description": "Validasi gagal" }
+        }
+      }
+    },
+    "/api/orders/{order}": {
+      "get": {
+        "tags": ["4. Orders"],
+        "summary": "Detail pesanan berdasarkan nomor invoice (Protected JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "order",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "example": "ANM-1234" },
+            "description": "Nomor invoice pesanan (menerima baik `ANM-1234` tanpa `#` maupun `%23ANM-1234` yang di-URL-encode)."
+          }
+        ],
+        "responses": {
+          "200": { "description": "Detail pesanan ditemukan" },
+          "401": { "description": "Unauthenticated. / Token is invalid." },
+          "404": { "description": "Pesanan tidak ditemukan" }
         }
       }
     }

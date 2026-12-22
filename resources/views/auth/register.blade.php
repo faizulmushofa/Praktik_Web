@@ -318,6 +318,7 @@
 
                 localStorage.setItem('kopi_anom_token', data.access_token);
                 localStorage.setItem('kopi_anom_user', JSON.stringify(data.user));
+                document.cookie = `kopi_anom_token=${encodeURIComponent(data.access_token)}; path=/; max-age=${Number(data.expires_in || 3600)}; SameSite=Lax`;
                 showFeedback('Akun berhasil dibuat untuk ' + data.user.name + '. Mengalihkan ke beranda...', false);
 
                 setTimeout(() => {

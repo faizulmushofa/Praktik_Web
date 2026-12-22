@@ -6,6 +6,8 @@ use App\Models\Batch;
 use App\Models\Order;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
@@ -36,35 +38,58 @@ class OrderController extends Controller
         ]);
 
         $subtotal = 0;
+        $batchQuantities = [];
+
         foreach ($validated['items'] as $item) {
             $subtotal += $item['price'] * $item['qty'];
 
             if (! empty($item['batch_code'])) {
-                $batch = Batch::where('kode', strtoupper(trim($item['batch_code'])))->first();
-                if ($batch && $batch->stock_remaining >= $item['qty']) {
-                    $batch->decrement('stock_remaining', $item['qty']);
-                }
+                $batchCode = strtoupper(trim($item['batch_code']));
+                $batchQuantities[$batchCode] = ($batchQuantities[$batchCode] ?? 0) + (int) $item['qty'];
             }
         }
 
-        $shippingCost = 10000;
-        $grandTotal = $subtotal + $shippingCost;
-        $prefix = ($validated['source'] ?? 'web') === 'batch' ? '#ANM-B' : '#ANM-';
-        $invoiceNumber = $prefix.random_int(1000, 9999);
+        $order = DB::transaction(function () use ($validated, $subtotal, $batchQuantities): Order {
+            foreach ($batchQuantities as $batchCode => $totalQty) {
+                $batch = Batch::where('kode', $batchCode)->lockForUpdate()->first();
 
-        $order = Order::create([
-            'invoice_number' => $invoiceNumber,
-            'customer_name' => $validated['customer_name'],
-            'customer_phone' => $validated['customer_phone'],
-            'customer_address' => $validated['customer_address'],
-            'customer_postal_code' => $validated['customer_postal_code'],
-            'items' => $validated['items'],
-            'subtotal' => $subtotal,
-            'shipping_cost' => $shippingCost,
-            'grand_total' => $grandTotal,
-            'status' => 'pending',
-            'source' => $validated['source'] ?? 'web',
-        ]);
+                if (! $batch) {
+                    throw ValidationException::withMessages([
+                        'items' => ["Kode batch {$batchCode} tidak ditemukan."],
+                    ]);
+                }
+
+                if ($batch->stock_remaining < $totalQty) {
+                    throw ValidationException::withMessages([
+                        'items' => ["Stok batch {$batchCode} tidak mencukupi (tersisa {$batch->stock_remaining} kemasan)."],
+                    ]);
+                }
+
+                $batch->decrement('stock_remaining', $totalQty);
+            }
+
+            $shippingCost = 10000;
+            $grandTotal = $subtotal + $shippingCost;
+            $prefix = ($validated['source'] ?? 'web') === 'batch' ? '#ANM-B' : '#ANM-';
+
+            do {
+                $invoiceNumber = $prefix.random_int(1000, 9999);
+            } while (Order::where('invoice_number', $invoiceNumber)->exists());
+
+            return Order::create([
+                'invoice_number' => $invoiceNumber,
+                'customer_name' => $validated['customer_name'],
+                'customer_phone' => $validated['customer_phone'],
+                'customer_address' => $validated['customer_address'],
+                'customer_postal_code' => $validated['customer_postal_code'],
+                'items' => $validated['items'],
+                'subtotal' => $subtotal,
+                'shipping_cost' => $shippingCost,
+                'grand_total' => $grandTotal,
+                'status' => 'pending',
+                'source' => $validated['source'] ?? 'web',
+            ]);
+        });
 
         return response()->json([
             'message' => 'Pesanan berhasil dibuat.',
@@ -74,7 +99,8 @@ class OrderController extends Controller
 
     public function show(string $invoice): JsonResponse
     {
-        $order = Order::where('invoice_number', $invoice)->first();
+        $normalized = ltrim(trim($invoice), '#');
+        $order = Order::whereIn('invoice_number', [$invoice, $normalized, '#'.$normalized])->first();
 
         if (! $order) {
             return response()->json([

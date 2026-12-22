@@ -130,3 +130,66 @@ test('can create an order with validation and decrement batch stock', function (
     $afterStock = Batch::where('kode', 'ANOM-04-ARG')->value('stock_remaining');
     expect($afterStock)->toBe($beforeStock - 2);
 });
+
+test('rejects duplicate batch kode regardless of letter case', function () {
+    $response = $this->postJson('/api/batches', [
+        'kode' => '  anom-04-arg  ',
+    ]);
+
+    $response->assertUnprocessable()
+        ->assertJsonValidationErrors(['kode']);
+});
+
+test('renders batch page safely when default batch ANOM-04-ARG has been deleted', function () {
+    Batch::where('kode', 'ANOM-04-ARG')->delete();
+
+    $this->get('/batch')
+        ->assertOk()
+        ->assertDontSee('/cerita', false);
+});
+
+test('looks up order invoice without leading hash and rejects orders exceeding remaining batch stock', function () {
+    $orderResponse = $this->postJson('/api/orders', [
+        'customer_name' => 'Dewi Malang',
+        'customer_phone' => '081234560001',
+        'customer_address' => 'Jl. Soekarno Hatta, Malang',
+        'customer_postal_code' => '65141',
+        'source' => 'batch',
+        'items' => [
+            [
+                'name' => 'Arabica Malang #04',
+                'price' => 85000,
+                'qty' => 1,
+                'batch_code' => 'ANOM-04-ARG',
+            ],
+        ],
+    ])->assertCreated();
+
+    $invoiceNumber = (string) $orderResponse->json('data.invoice_number');
+    $withoutHash = ltrim($invoiceNumber, '#');
+
+    $this->getJson("/api/orders/{$withoutHash}")
+        ->assertOk()
+        ->assertJsonPath('data.invoice_number', $invoiceNumber);
+
+    $stockBefore = (int) Batch::where('kode', 'ANOM-04-ARG')->value('stock_remaining');
+
+    $this->postJson('/api/orders', [
+        'customer_name' => 'Oversell Attempt',
+        'customer_phone' => '081234560002',
+        'customer_address' => 'Jl. Kawi, Malang',
+        'customer_postal_code' => '65116',
+        'source' => 'batch',
+        'items' => [
+            [
+                'name' => 'Arabica Malang #04',
+                'price' => 85000,
+                'qty' => 50,
+                'batch_code' => 'ANOM-04-ARG',
+            ],
+        ],
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors(['items']);
+
+    expect((int) Batch::where('kode', 'ANOM-04-ARG')->value('stock_remaining'))->toBe($stockBefore);
+});

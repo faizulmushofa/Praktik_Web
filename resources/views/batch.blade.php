@@ -68,6 +68,32 @@
                     </svg>
                 </button>
 
+                <a
+                    id="batch-auth-login"
+                    href="{{ route('login') }}"
+                    class="hidden sm:inline-flex items-center gap-1.5 border border-[#D8D5CE] bg-white text-[#111111] text-xs font-semibold px-4 py-2.5 rounded-full hover:border-[#111111] hover:bg-[#F7F6F2] transition whitespace-nowrap shrink-0"
+                >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/>
+                    </svg>
+                    <span>Masuk</span>
+                </a>
+
+                <div
+                    id="batch-auth-user"
+                    class="hidden items-center gap-2 border border-[#D8D5CE] bg-white text-[#111111] text-xs font-semibold pl-3.5 pr-1.5 py-1.5 rounded-full shrink-0"
+                >
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span id="batch-auth-name" class="max-w-[120px] truncate font-bold">Akun</span>
+                    <button
+                        type="button"
+                        id="batch-auth-logout"
+                        class="px-2.5 py-1 rounded-full bg-[#F2F2F0] hover:bg-red-50 hover:text-red-700 text-[11px] font-bold transition cursor-pointer"
+                    >
+                        Keluar
+                    </button>
+                </div>
+
                 <button
                     type="button"
                     id="batch-mobile-menu-toggle"
@@ -94,6 +120,26 @@
                     {{ $link['label'] }}
                 </a>
             @endforeach
+            <a
+                id="batch-mobile-auth-login"
+                href="{{ route('login') }}"
+                class="block px-3 py-2 rounded-lg text-xs font-bold text-[#111111] bg-white border border-[#E5E5E3] hover:bg-[#FAF9F6] transition"
+            >
+                Masuk / Daftar
+            </a>
+            <div
+                id="batch-mobile-auth-user"
+                class="hidden items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs bg-white border border-[#E5E5E3]"
+            >
+                <span id="batch-mobile-auth-name" class="font-bold text-[#111111] truncate">Akun</span>
+                <button
+                    type="button"
+                    id="batch-mobile-auth-logout"
+                    class="px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-bold text-[11px] cursor-pointer"
+                >
+                    Keluar
+                </button>
+            </div>
         </div>
     </header>
 
@@ -659,8 +705,8 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url('/cerita') }}" class="hover:text-white transition-colors">
-                                Cerita &amp; Pesan Petani
+                            <a href="{{ url('/panel/products') }}" class="hover:text-white transition-colors">
+                                Upload Produk
                             </a>
                         </li>
                     </ul>
@@ -1790,6 +1836,60 @@
                 });
             });
 
+            const syncBatchNavbarAuth = () => {
+                const token = localStorage.getItem('kopi_anom_token');
+                let user = null;
+                try {
+                    const rawUser = localStorage.getItem('kopi_anom_user');
+                    user = rawUser ? JSON.parse(rawUser) : null;
+                } catch {
+                    user = null;
+                }
+
+                const isLoggedIn = Boolean(token);
+                const displayName = user?.name || user?.email || 'Akun Aktif';
+
+                const navLogin = document.getElementById('batch-auth-login');
+                const navUser = document.getElementById('batch-auth-user');
+                const navName = document.getElementById('batch-auth-name');
+                const mobileLogin = document.getElementById('batch-mobile-auth-login');
+                const mobileUser = document.getElementById('batch-mobile-auth-user');
+                const mobileName = document.getElementById('batch-mobile-auth-name');
+
+                if (navLogin) {
+                    navLogin.classList.toggle('sm:inline-flex', !isLoggedIn);
+                }
+                if (navUser) {
+                    navUser.classList.toggle('sm:inline-flex', isLoggedIn);
+                }
+                if (navName) {
+                    navName.textContent = displayName;
+                }
+
+                if (mobileLogin) {
+                    mobileLogin.classList.toggle('hidden', isLoggedIn);
+                    mobileLogin.classList.toggle('block', !isLoggedIn);
+                }
+                if (mobileUser) {
+                    mobileUser.classList.toggle('hidden', !isLoggedIn);
+                    mobileUser.classList.toggle('flex', isLoggedIn);
+                }
+                if (mobileName) {
+                    mobileName.textContent = displayName;
+                }
+            };
+
+            const handleBatchLogout = () => {
+                localStorage.removeItem('kopi_anom_token');
+                localStorage.removeItem('kopi_anom_user');
+                document.cookie = 'kopi_anom_token=; path=/; max-age=0; SameSite=Lax';
+                syncBatchNavbarAuth();
+            };
+
+            document.getElementById('batch-auth-logout')?.addEventListener('click', handleBatchLogout);
+            document.getElementById('batch-mobile-auth-logout')?.addEventListener('click', handleBatchLogout);
+
+            syncBatchNavbarAuth();
             updateFloatingCartUI();
 
         });

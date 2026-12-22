@@ -194,6 +194,7 @@
                 </a>
 
                 <a
+                    id="nav-auth-login"
                     href="{{ route('login') }}"
                     class="hidden sm:inline-flex items-center gap-1.5 border border-[#D8D5CE] bg-white text-[#111111] text-xs font-semibold px-4 py-2.5 rounded-full hover:border-[#111111] hover:bg-[#F7F6F2] transition whitespace-nowrap shrink-0"
                 >
@@ -202,6 +203,21 @@
                     </svg>
                     <span>Masuk</span>
                 </a>
+
+                <div
+                    id="nav-auth-user"
+                    class="hidden items-center gap-2 border border-[#D8D5CE] bg-white text-[#111111] text-xs font-semibold pl-3.5 pr-1.5 py-1.5 rounded-full shrink-0"
+                >
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+                    <span id="nav-auth-name" class="max-w-[120px] truncate font-bold">Akun</span>
+                    <button
+                        type="button"
+                        id="nav-auth-logout"
+                        class="px-2.5 py-1 rounded-full bg-[#F2F2F0] hover:bg-red-50 hover:text-red-700 text-[11px] font-bold transition cursor-pointer"
+                    >
+                        Keluar
+                    </button>
+                </div>
 
                 <button
                     type="button"
@@ -231,12 +247,26 @@
                 </a>
             @endforeach
             <a
+                id="mobile-auth-login"
                 href="{{ route('login') }}"
                 data-mobile-nav-link
                 class="block px-3 py-2 rounded-lg text-xs font-bold text-[#111111] bg-white border border-[#E5E5E3] hover:bg-[#FAF9F6] transition"
             >
                 Masuk / Daftar
             </a>
+            <div
+                id="mobile-auth-user"
+                class="hidden items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs bg-white border border-[#E5E5E3]"
+            >
+                <span id="mobile-auth-name" class="font-bold text-[#111111] truncate">Akun</span>
+                <button
+                    type="button"
+                    id="mobile-auth-logout"
+                    class="px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-bold text-[11px] cursor-pointer"
+                >
+                    Keluar
+                </button>
+            </div>
         </div>
     </header>
 
@@ -824,8 +854,8 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url('/cerita') }}" class="hover:text-white transition-colors">
-                                Cerita &amp; Pesan Petani
+                            <a href="{{ url('/panel/products') }}" class="hover:text-white transition-colors">
+                                Upload Produk
                             </a>
                         </li>
                     </ul>
@@ -861,72 +891,6 @@
             </div>
         </div>
     </footer>
-
-        <div id="quick-order-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="quick-order-title">
-        <div class="w-full max-w-md rounded-2xl bg-[#FBF9F5] border border-[#E5DFD5] p-6 shadow-2xl">
-            <div class="flex items-start justify-between gap-4">
-                <div>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-[#8C8278]">
-                        BATCH #04 &bull; SIAP SANGRAI
-                    </span>
-                    <h3 id="quick-order-title" class="mt-1 text-lg font-extrabold text-[#181512]">
-                        Fine Robusta Malang
-                    </h3>
-                </div>
-                <button
-                    type="button"
-                    id="close-quick-order-modal"
-                    aria-label="Tutup modal"
-                    class="w-8 h-8 rounded-lg border border-[#E5DFD5] bg-white text-[#5C534A] hover:text-[#181512] hover:bg-[#F3EFE8] flex items-center justify-center transition cursor-pointer"
-                >
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="mt-5">
-                <p class="block text-[11px] font-bold uppercase tracking-wider text-[#5C534A] mb-2">
-                    Pilih Jenis Gilingan
-                </p>
-                <div class="grid grid-cols-3 gap-2">
-                    @foreach ($grindOptions as $grindOption)
-                        <button
-                            type="button"
-                            data-quick-grind="{{ $grindOption }}"
-                            class="py-2.5 px-2 rounded-lg text-xs font-semibold border transition cursor-pointer {{ $grindOption === 'Halus - Tubruk' ? 'bg-[#181512] text-white border-[#181512]' : 'bg-white text-[#181512] border-[#E5DFD5] hover:bg-[#F3EFE8]' }}"
-                        >
-                            {{ $grindOption }}
-                        </button>
-                    @endforeach
-                </div>
-            </div>
-
-            <div class="mt-5 flex items-center justify-between">
-                <span class="text-xs font-bold text-[#5C534A]">Jumlah Kemasan (200g)</span>
-                <div class="inline-flex items-center rounded-lg border border-[#E5DFD5] bg-white">
-                    <button type="button" id="quick-qty-dec" class="w-8 h-8 flex items-center justify-center text-sm font-bold text-[#181512] hover:bg-[#F3EFE8] rounded-l-lg cursor-pointer">-</button>
-                    <span id="quick-qty-val" class="w-9 text-center text-xs font-extrabold text-[#181512]">1</span>
-                    <button type="button" id="quick-qty-inc" class="w-8 h-8 flex items-center justify-center text-sm font-bold text-[#181512] hover:bg-[#F3EFE8] rounded-r-lg cursor-pointer">+</button>
-                </div>
-            </div>
-
-            <div class="mt-5 p-3.5 rounded-xl bg-white border border-[#E8E2D8] flex items-center justify-between">
-                <span class="text-xs text-[#5C534A] font-medium">Estimasi Total</span>
-                <span id="quick-order-total" class="text-base font-extrabold text-[#181512]">Rp 65.000</span>
-            </div>
-
-            <div class="mt-5">
-                <button
-                    type="button"
-                    id="confirm-quick-order-btn"
-                    class="w-full py-3 px-4 rounded-lg bg-[#181512] text-white text-xs font-bold hover:bg-[#2E2824] transition cursor-pointer"
-                >
-                    Masukkan ke Nota Pesanan &rarr;
-                </button>
-            </div>
-        </div>
-    </div>
 
         <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="invoice-modal-title">
         <div class="w-full max-w-lg rounded-2xl bg-white border border-[#ECEAE4] p-6 sm:p-7 shadow-2xl max-h-[90vh] overflow-y-auto">
@@ -1377,79 +1341,6 @@
             });
             loadSavedCustomer();
 
-            const quickOrderModal = document.getElementById('quick-order-modal');
-            const quickOrderTitle = document.getElementById('quick-order-title');
-            const closeQuickOrderBtn = document.getElementById('close-quick-order-modal');
-            const quickQtyVal = document.getElementById('quick-qty-val');
-            const quickOrderTotal = document.getElementById('quick-order-total');
-            let quickOrderProduct = 'Fine Robusta Malang';
-            let quickOrderPrice = 65000;
-            let quickOrderGrind = 'Halus - Tubruk';
-            let quickOrderQty = 1;
-
-            const syncQuickOrderUI = () => {
-                quickOrderTitle.textContent = quickOrderProduct;
-                quickQtyVal.textContent = quickOrderQty;
-                quickOrderTotal.textContent = formatRupiah(quickOrderPrice * quickOrderQty);
-                document.querySelectorAll('[data-quick-grind]').forEach((btn) => {
-                    const active = btn.dataset.quickGrind === quickOrderGrind;
-                    btn.className = active
-                        ? 'py-2.5 px-2 rounded-lg text-xs font-semibold border transition cursor-pointer bg-[#181512] text-white border-[#181512]'
-                        : 'py-2.5 px-2 rounded-lg text-xs font-semibold border transition cursor-pointer bg-white text-[#181512] border-[#E5DFD5] hover:bg-[#F3EFE8]';
-                });
-            };
-
-            document.querySelectorAll('[data-open-quick-order]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    quickOrderProduct = btn.dataset.productName || 'Fine Robusta Malang';
-                    quickOrderPrice = Number(btn.dataset.productPrice || 65000);
-                    quickOrderQty = 1;
-                    syncQuickOrderUI();
-                    quickOrderModal.classList.remove('hidden');
-                    quickOrderModal.classList.add('flex');
-                });
-            });
-
-            document.querySelectorAll('[data-quick-grind]').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    quickOrderGrind = btn.dataset.quickGrind;
-                    syncQuickOrderUI();
-                });
-            });
-
-            document.getElementById('quick-qty-dec')?.addEventListener('click', () => {
-                quickOrderQty = Math.max(1, quickOrderQty - 1);
-                syncQuickOrderUI();
-            });
-            document.getElementById('quick-qty-inc')?.addEventListener('click', () => {
-                quickOrderQty += 1;
-                syncQuickOrderUI();
-            });
-
-            document.getElementById('confirm-quick-order-btn')?.addEventListener('click', () => {
-                addItemToCart({
-                    key: `fine-robusta-malang__${quickOrderGrind}`,
-                    name: quickOrderProduct,
-                    grind: quickOrderGrind,
-                    weight: '200g',
-                    price: quickOrderPrice,
-                }, quickOrderQty);
-                quickOrderModal.classList.add('hidden');
-                quickOrderModal.classList.remove('flex');
-                document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth' });
-            });
-
-            closeQuickOrderBtn?.addEventListener('click', () => {
-                quickOrderModal.classList.add('hidden');
-                quickOrderModal.classList.remove('flex');
-            });
-            quickOrderModal?.addEventListener('click', (e) => {
-                if (e.target === quickOrderModal) {
-                    quickOrderModal.classList.add('hidden');
-                    quickOrderModal.classList.remove('flex');
-                }
-            });
-
             const shippingForm = document.getElementById('shipping-form');
             const invoiceModal = document.getElementById('invoice-modal');
             const closeInvoiceBtn = document.getElementById('close-invoice-modal');
@@ -1582,12 +1473,8 @@
                 if (e.target === invoiceModal) closeInvoiceModal();
             });
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    if (!invoiceModal.classList.contains('hidden')) closeInvoiceModal();
-                    if (!quickOrderModal.classList.contains('hidden')) {
-                        quickOrderModal.classList.add('hidden');
-                        quickOrderModal.classList.remove('flex');
-                    }
+                if (e.key === 'Escape' && !invoiceModal.classList.contains('hidden')) {
+                    closeInvoiceModal();
                 }
             });
 
@@ -1631,6 +1518,60 @@
                 });
             };
 
+            const syncNavbarAuth = () => {
+                const token = localStorage.getItem('kopi_anom_token');
+                let user = null;
+                try {
+                    const rawUser = localStorage.getItem('kopi_anom_user');
+                    user = rawUser ? JSON.parse(rawUser) : null;
+                } catch {
+                    user = null;
+                }
+
+                const isLoggedIn = Boolean(token);
+                const displayName = user?.name || user?.email || 'Akun Aktif';
+
+                const navLogin = document.getElementById('nav-auth-login');
+                const navUser = document.getElementById('nav-auth-user');
+                const navName = document.getElementById('nav-auth-name');
+                const mobileLogin = document.getElementById('mobile-auth-login');
+                const mobileUser = document.getElementById('mobile-auth-user');
+                const mobileName = document.getElementById('mobile-auth-name');
+
+                if (navLogin) {
+                    navLogin.classList.toggle('sm:inline-flex', !isLoggedIn);
+                }
+                if (navUser) {
+                    navUser.classList.toggle('sm:inline-flex', isLoggedIn);
+                }
+                if (navName) {
+                    navName.textContent = displayName;
+                }
+
+                if (mobileLogin) {
+                    mobileLogin.classList.toggle('hidden', isLoggedIn);
+                    mobileLogin.classList.toggle('block', !isLoggedIn);
+                }
+                if (mobileUser) {
+                    mobileUser.classList.toggle('hidden', !isLoggedIn);
+                    mobileUser.classList.toggle('flex', isLoggedIn);
+                }
+                if (mobileName) {
+                    mobileName.textContent = displayName;
+                }
+            };
+
+            const handleNavbarLogout = () => {
+                localStorage.removeItem('kopi_anom_token');
+                localStorage.removeItem('kopi_anom_user');
+                document.cookie = 'kopi_anom_token=; path=/; max-age=0; SameSite=Lax';
+                syncNavbarAuth();
+            };
+
+            document.getElementById('nav-auth-logout')?.addEventListener('click', handleNavbarLogout);
+            document.getElementById('mobile-auth-logout')?.addEventListener('click', handleNavbarLogout);
+
+            syncNavbarAuth();
             initScrollReveal();
         });
     </script>

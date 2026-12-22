@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class PanelController extends Controller
@@ -23,6 +22,14 @@ class PanelController extends Controller
     }
 
     /**
+     * Display the interactive Fetch API + JWT + CORS CRUD frontend client (Week 13).
+     */
+    public function apiClient(): View
+    {
+        return view('panel.api-client');
+    }
+
+    /**
      * Validate and store a new product along with its uploaded image on the public disk.
      */
     public function store(Request $request): RedirectResponse
@@ -30,14 +37,14 @@ class PanelController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'price' => ['required', 'numeric', 'min:0'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'description' => ['nullable', 'string'],
             'detail' => ['nullable', 'string', 'max:255'],
-            'category' => ['nullable', 'string', 'max:100'],
-            'origin' => ['nullable', 'string', 'max:150'],
+            'category' => ['nullable', 'string', 'max:255'],
+            'origin' => ['nullable', 'string', 'max:255'],
             'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        ], Product::imageValidationMessages());
 
-        $path = $request->file('image')->store('products', 'public');
+        $path = Product::storeUploadedImage($request->file('image'));
 
         $product = Product::create([
             'name' => $validated['name'],
@@ -62,19 +69,16 @@ class PanelController extends Controller
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'price' => ['sometimes', 'required', 'numeric', 'min:0'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'description' => ['nullable', 'string'],
             'detail' => ['nullable', 'string', 'max:255'],
-            'category' => ['nullable', 'string', 'max:100'],
-            'origin' => ['nullable', 'string', 'max:150'],
+            'category' => ['nullable', 'string', 'max:255'],
+            'origin' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-        ]);
+        ], Product::imageValidationMessages());
 
         if ($request->hasFile('image')) {
-            if ($product->hasStoredImage()) {
-                Storage::disk('public')->delete((string) $product->image);
-            }
-
-            $validated['image'] = $request->file('image')->store('products', 'public');
+            $product->deleteStoredImage();
+            $validated['image'] = Product::storeUploadedImage($request->file('image'));
         } else {
             unset($validated['image']);
         }
@@ -93,10 +97,7 @@ class PanelController extends Controller
     {
         $name = $product->name;
 
-        if ($product->hasStoredImage()) {
-            Storage::disk('public')->delete((string) $product->image);
-        }
-
+        $product->deleteStoredImage();
         $product->delete();
 
         return redirect()

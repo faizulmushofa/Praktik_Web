@@ -5,6 +5,7 @@ use App\Models\User;
 use App\Services\JwtService;
 use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -77,4 +78,30 @@ test('can delete a product via api', function () {
     $response->assertNoContent();
 
     $this->assertDatabaseMissing('products', ['id' => $product->id]);
+});
+
+test('rejects non-url relative image string in json payload and cleans up stored file when replaced with external url', function () {
+    Storage::fake('public');
+
+    $this->postJson('/api/products', [
+        'name' => 'Injected Path',
+        'price' => 50000,
+        'image' => 'products/victim.png',
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors(['image']);
+
+    Storage::disk('public')->put('products/old-local.png', 'fake-image-bytes');
+
+    $product = Product::create([
+        'name' => 'Kopi Lokal Lama',
+        'price' => 70000,
+        'image' => 'products/old-local.png',
+    ]);
+
+    $this->putJson("/api/products/{$product->id}", [
+        'image' => 'https://example.com/new.jpg',
+    ])->assertOk()
+        ->assertJsonPath('image', 'https://example.com/new.jpg');
+
+    Storage::disk('public')->assertMissing('products/old-local.png');
 });

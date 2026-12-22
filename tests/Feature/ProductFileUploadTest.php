@@ -5,6 +5,7 @@ use App\Models\User;
 use App\Services\JwtService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -27,6 +28,7 @@ function makeFakePngUpload(string $filename = 'kopi.png', int $sizeInKb = 10): U
 
 beforeEach(function () {
     Storage::fake('public');
+    $this->actingAs(User::factory()->create());
 });
 
 test('renders product file upload management page', function () {
@@ -75,7 +77,9 @@ test('rejects product upload when image file is missing', function () {
     ]);
 
     $response->assertRedirect('/panel/products')
-        ->assertSessionHasErrors(['image']);
+        ->assertSessionHasErrors([
+            'image' => 'File gambar produk wajib diunggah.',
+        ]);
 
     expect(Product::count())->toBe(0);
 });
@@ -90,7 +94,9 @@ test('rejects product upload when uploaded file is a pdf instead of an image', f
     ]);
 
     $response->assertRedirect('/panel/products')
-        ->assertSessionHasErrors(['image']);
+        ->assertSessionHasErrors([
+            'image' => 'File yang diunggah harus berupa gambar yang valid.',
+        ]);
 
     expect(Product::count())->toBe(0);
 });
@@ -105,7 +111,9 @@ test('rejects product upload when image size exceeds 2048 kb', function () {
     ]);
 
     $response->assertRedirect('/panel/products')
-        ->assertSessionHasErrors(['image']);
+        ->assertSessionHasErrors([
+            'image' => 'Ukuran gambar tidak boleh lebih dari 2 MB (2048 KB).',
+        ]);
 
     expect(Product::count())->toBe(0);
 });
@@ -161,4 +169,51 @@ test('supports multipart image upload via jwt-protected api products endpoint', 
     $storedPath = (string) $response->json('image');
     expect($storedPath)->toStartWith('products/');
     Storage::disk('public')->assertExists($storedPath);
+});
+
+test('redirects unauthenticated guest to login when modifying products via panel', function () {
+    Auth::forgetGuards();
+
+    $product = Product::create([
+        'name' => 'Arabica Terproteksi',
+        'price' => 85000,
+    ]);
+
+    $this->get('/panel/products')->assertOk();
+
+    $this->post('/panel/products', [
+        'name' => 'Percobaan Tanpa Login',
+        'price' => 70000,
+        'image' => makeFakePngUpload('guest.png', 20),
+    ])->assertRedirect(route('login'));
+
+    $this->put("/panel/products/{$product->id}", [
+        'name' => 'Ubah Tanpa Login',
+    ])->assertRedirect(route('login'));
+
+    $this->delete("/panel/products/{$product->id}")
+        ->assertRedirect(route('login'));
+
+    $this->assertDatabaseHas('products', ['id' => $product->id, 'name' => 'Arabica Terproteksi']);
+    $this->assertDatabaseMissing('products', ['name' => 'Percobaan Tanpa Login']);
+});
+
+test('allows panel product upload using valid jwt_token without web session', function () {
+    Auth::forgetGuards();
+
+    $user = User::factory()->create();
+    $token = app(JwtService::class)->generateToken($user);
+
+    $response = $this->post('/panel/products', [
+        'jwt_token' => $token,
+        'name' => 'Arabica Via JWT Form',
+        'price' => 94000,
+        'image' => makeFakePngUpload('jwt-form.png', 50),
+    ]);
+
+    $response->assertRedirect(route('panel.products.index'));
+
+    $product = Product::where('name', 'Arabica Via JWT Form')->firstOrFail();
+    expect($product->image)->toStartWith('products/');
+    Storage::disk('public')->assertExists($product->image);
 });

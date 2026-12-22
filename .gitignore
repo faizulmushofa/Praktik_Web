@@ -28,3 +28,7 @@ Thumbs.db
 _legacy
 /aistudio_source/
 /public/assets/aistudio/
+/.postman/
+/postman/
+/public/*.html
+/public/beranda_preview.php

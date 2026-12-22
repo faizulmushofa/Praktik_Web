@@ -25,6 +25,9 @@
             </a>
 
             <div class="flex items-center gap-4">
+                <a href="{{ route('panel.api-client') }}" class="text-xs font-semibold text-[#5E5E5A] hover:text-[#111111] transition">
+                    API Client (Week 13)
+                </a>
                 <a href="{{ route('swagger') }}" class="text-xs font-semibold text-[#5E5E5A] hover:text-[#111111] transition">
                     Swagger API
                 </a>
@@ -57,6 +60,24 @@
             </div>
         @endif
 
+        <div id="panel-auth-banner" class="hidden mb-6 p-4 rounded-2xl border text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3">
+            <span id="panel-auth-message" class="font-semibold"></span>
+            <a
+                id="panel-auth-login-link"
+                href="{{ route('login') }}"
+                class="hidden px-3.5 py-1.5 rounded-xl bg-[#141413] text-white text-xs font-bold hover:bg-[#2B2B29] transition"
+            >
+                Masuk Sekarang &rarr;
+            </a>
+            <button
+                type="button"
+                id="panel-auth-logout-btn"
+                class="hidden px-3.5 py-1.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 transition cursor-pointer"
+            >
+                Keluar
+            </button>
+        </div>
+
         @if ($errors->any())
             <div class="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm">
                 <p class="font-bold mb-1">Validasi gagal — periksa input berikut:</p>
@@ -80,6 +101,7 @@
                     class="mt-6 flex flex-col gap-4"
                 >
                     @csrf
+                    <input type="hidden" name="jwt_token" class="js-jwt-token" value="">
 
                     <div>
                         <label for="name" class="block text-xs font-bold text-[#141413] mb-1.5">Nama Produk Kopi *</label>
@@ -217,6 +239,7 @@
                             >
                                 @csrf
                                 @method('PUT')
+                                <input type="hidden" name="jwt_token" class="js-jwt-token" value="">
                                 <label class="px-3 py-1.5 rounded-lg border border-[#D8D5CE] bg-[#FAF9F6] hover:bg-white text-[11px] font-bold text-[#141413] cursor-pointer">
                                     Ganti Foto
                                     <input
@@ -236,6 +259,7 @@
                             >
                                 @csrf
                                 @method('DELETE')
+                                <input type="hidden" name="jwt_token" class="js-jwt-token" value="">
                                 <button
                                     type="submit"
                                     class="px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-[11px] font-bold text-red-700 cursor-pointer"
@@ -257,5 +281,57 @@
     <footer class="py-5 text-center text-[11px] text-[#7A756E] border-t border-[#EDE7DC]/70">
         &copy; {{ date('Y') }} Kopi Anom &bull; File Storage &amp; File Upload (Sprint 10)
     </footer>
+
+    <script>
+        (function () {
+            const TOKEN_KEY = 'kopi_anom_token';
+            const USER_KEY = 'kopi_anom_user';
+            const banner = document.getElementById('panel-auth-banner');
+            const message = document.getElementById('panel-auth-message');
+            const loginLink = document.getElementById('panel-auth-login-link');
+            const logoutBtn = document.getElementById('panel-auth-logout-btn');
+
+            function syncPanelAuth() {
+                const token = localStorage.getItem(TOKEN_KEY) || '';
+                let user = null;
+                try {
+                    const rawUser = localStorage.getItem(USER_KEY);
+                    user = rawUser ? JSON.parse(rawUser) : null;
+                } catch {
+                    user = null;
+                }
+
+                document.querySelectorAll('.js-jwt-token').forEach((input) => {
+                    input.value = token;
+                });
+
+                if (!banner || !message || !loginLink || !logoutBtn) return;
+
+                banner.classList.remove('hidden');
+
+                if (token) {
+                    const label = user?.name || user?.email || 'Akun Aktif';
+                    banner.className = 'mb-6 p-4 rounded-2xl border bg-emerald-50 border-emerald-200 text-emerald-900 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3';
+                    message.textContent = `Sesi aktif sebagai ${label}. Anda dapat menambah, mengganti foto, atau menghapus produk.`;
+                    loginLink.classList.add('hidden');
+                    logoutBtn.classList.remove('hidden');
+                } else {
+                    banner.className = 'mb-6 p-4 rounded-2xl border bg-amber-50 border-amber-200 text-amber-900 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3';
+                    message.textContent = 'Anda belum masuk. Silakan login terlebih dahulu untuk menambah, mengganti foto, atau menghapus produk.';
+                    loginLink.classList.remove('hidden');
+                    logoutBtn.classList.add('hidden');
+                }
+            }
+
+            logoutBtn?.addEventListener('click', () => {
+                localStorage.removeItem(TOKEN_KEY);
+                localStorage.removeItem(USER_KEY);
+                document.cookie = 'kopi_anom_token=; path=/; max-age=0; SameSite=Lax';
+                syncPanelAuth();
+            });
+
+            syncPanelAuth();
+        })();
+    </script>
 </body>
 </html>

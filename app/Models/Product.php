@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
@@ -60,11 +62,44 @@ class Product extends Model
      */
     public function hasStoredImage(): bool
     {
-        $image = trim((string) $this->image);
+        $image = ltrim(trim((string) $this->image), '/');
 
-        return $image !== ''
-            && ! str_starts_with($image, 'http://')
-            && ! str_starts_with($image, 'https://');
+        return str_starts_with($image, 'products/') && ! str_contains($image, '..');
+    }
+
+    /**
+     * Store an uploaded product image on the public disk and return its relative path.
+     */
+    public static function storeUploadedImage(UploadedFile $file): string
+    {
+        return (string) $file->store('products', 'public');
+    }
+
+    /**
+     * Delete the product's local image file from the public disk when present.
+     */
+    public function deleteStoredImage(): void
+    {
+        if ($this->hasStoredImage()) {
+            Storage::disk('public')->delete(ltrim(trim((string) $this->image), '/'));
+        }
+    }
+
+    /**
+     * Indonesian validation messages shared across panel and API product image endpoints.
+     *
+     * @return array<string, string>
+     */
+    public static function imageValidationMessages(): array
+    {
+        return [
+            'image.required' => 'File gambar produk wajib diunggah.',
+            'image.image' => 'File yang diunggah harus berupa gambar yang valid.',
+            'image.mimes' => 'Format gambar harus berupa JPG, JPEG, PNG, atau WEBP.',
+            'image.max' => 'Ukuran gambar tidak boleh lebih dari 2 MB (2048 KB).',
+            'image.uploaded' => 'Gagal mengunggah gambar. Pastikan ukuran file tidak melebihi batas 2 MB (2048 KB).',
+            'image.url' => 'Kolom image harus berupa file unggahan atau URL http/https yang valid.',
+        ];
     }
 
     /**

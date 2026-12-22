@@ -36,11 +36,31 @@ async function loadProducts() {
     if (!container) return;
 
     try {
-        const response = await fetch("/api/products", {
-            headers: {
-                Accept: "application/json",
-            },
-        });
+        const token = localStorage.getItem("kopi_anom_token");
+        const headers = {
+            Accept: "application/json",
+        };
+        if (token) {
+            headers.Authorization = `Bearer ${token}`;
+        }
+
+        const response = await fetch("/api/products", { headers });
+
+        if (response.status === 401) {
+            container.innerHTML = `
+                <div class="col-span-3 flex flex-col items-center justify-center gap-3 rounded border border-line bg-[#fbf8f2] p-8 text-center">
+                    <i data-lucide="lock" class="size-8 text-[#936a49]"></i>
+                    <div class="space-y-1">
+                        <h4 class="font-serif text-lg font-medium text-ink">Autentikasi Diperlukan</h4>
+                        <p class="text-xs text-muted">
+                            API produk dilindungi JWT. <a href="/login" class="font-semibold text-coffee underline">Masuk terlebih dahulu</a> untuk menampilkan katalog.
+                        </p>
+                    </div>
+                </div>
+            `;
+            refreshIcons();
+            return;
+        }
 
         if (!response.ok) {
             throw new Error(`HTTP error ${response.status}`);
@@ -66,7 +86,7 @@ async function loadProducts() {
             .map((p) => {
                 const detailId = "detail-" + slugify(p.name);
                 const bg = p.bg || "bg-[#f7f5ed]";
-                const image = p.image || "image/kopi-nusantara.jpg";
+                const image = p.image_url || p.image || "image/kopi-nusantara.jpg";
                 const category = p.category || "Nusantara";
                 const origin = p.origin
                     ? `<p class="mb-2 text-[10px] font-medium uppercase tracking-[0.08em] text-[#8c6848]">${escapeHtml(p.origin)}</p>`

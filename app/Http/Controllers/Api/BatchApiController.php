@@ -20,6 +20,12 @@ class BatchApiController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        if (is_string($request->input('kode'))) {
+            $request->merge([
+                'kode' => strtoupper(trim($request->input('kode'))),
+            ]);
+        }
+
         $validated = $request->validate([
             'kode' => ['required', 'string', 'max:30', 'unique:batches,kode'],
             'tab_label' => ['required', 'string', 'max:100'],

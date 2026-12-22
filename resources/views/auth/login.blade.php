@@ -107,6 +107,12 @@
                     </a>
                 </div>
 
+                @if ($errors->any())
+                    <div class="mt-4 p-3 rounded-xl text-xs font-medium bg-amber-50 border border-amber-200 text-amber-900">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
+
                 <form id="login-form" class="mt-6 space-y-4" novalidate>
                     <div>
                         <label for="login-email" class="block text-xs font-bold text-[#141413] mb-1.5">Alamat Email</label>
@@ -238,6 +244,7 @@
 
                 localStorage.setItem('kopi_anom_token', data.access_token);
                 localStorage.setItem('kopi_anom_user', JSON.stringify(data.user));
+                document.cookie = `kopi_anom_token=${encodeURIComponent(data.access_token)}; path=/; max-age=${Number(data.expires_in || 3600)}; SameSite=Lax`;
                 showFeedback('Berhasil masuk sebagai ' + data.user.name + '. Mengalihkan ke beranda...', false);
 
                 setTimeout(() => {

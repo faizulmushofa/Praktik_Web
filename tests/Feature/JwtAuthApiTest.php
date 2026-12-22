@@ -190,5 +190,23 @@ test('serves swagger documentation page and valid openapi specification', functi
 
     expect($spec)->toBeArray()
         ->and($spec['openapi'] ?? null)->toBe('3.0.3')
-        ->and($spec['paths'] ?? [])->toHaveKeys(['/api/login', '/api/products', '/api/batches']);
+        ->and($spec['paths'] ?? [])->toHaveKeys(['/api/login', '/api/products', '/api/batches', '/api/orders/{order}']);
+});
+
+test('normalizes uppercase and whitespace email on register and login', function () {
+    $this->seed(UserSeeder::class);
+
+    $this->postJson('/api/register', [
+        'name' => 'Dup',
+        'email' => 'USER@Example.com',
+        'password' => 'password123',
+        'password_confirmation' => 'password123',
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors(['email']);
+
+    $this->postJson('/api/login', [
+        'email' => '  USER@Example.com  ',
+        'password' => 'password',
+    ])->assertOk()
+        ->assertJsonPath('user.email', 'user@example.com');
 });
