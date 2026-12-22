@@ -6,6 +6,7 @@ use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -18,20 +19,28 @@ class ProductController extends Controller
     }
 
     /**
-     * Store a newly created product in storage.
+     * Store a newly created product in storage (supports multipart image upload or JSON URL).
      */
     public function store(Request $request): JsonResponse
     {
+        $hasUploadedInput = $request->hasFile('image') || $request->files->has('image');
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'price' => ['required', 'numeric', 'min:0'],
             'description' => ['nullable', 'string'],
             'detail' => ['nullable', 'string'],
-            'image' => ['nullable', 'string', 'max:255'],
+            'image' => $hasUploadedInput
+                ? ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']
+                : ['nullable', 'string', 'max:255'],
             'category' => ['nullable', 'string', 'max:255'],
             'bg' => ['nullable', 'string', 'max:50'],
             'origin' => ['nullable', 'string', 'max:255'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        }
 
         $product = Product::create($validated);
 
@@ -51,16 +60,28 @@ class ProductController extends Controller
      */
     public function update(Request $request, Product $product): JsonResponse
     {
+        $hasUploadedInput = $request->hasFile('image') || $request->files->has('image');
+
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
             'price' => ['sometimes', 'required', 'numeric', 'min:0'],
             'description' => ['nullable', 'string'],
             'detail' => ['nullable', 'string'],
-            'image' => ['nullable', 'string', 'max:255'],
+            'image' => $hasUploadedInput
+                ? ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048']
+                : ['nullable', 'string', 'max:255'],
             'category' => ['nullable', 'string', 'max:255'],
             'bg' => ['nullable', 'string', 'max:50'],
             'origin' => ['nullable', 'string', 'max:255'],
         ]);
+
+        if ($request->hasFile('image')) {
+            if ($product->hasStoredImage()) {
+                Storage::disk('public')->delete((string) $product->image);
+            }
+
+            $validated['image'] = $request->file('image')->store('products', 'public');
+        }
 
         $product->update($validated);
 
@@ -72,6 +93,10 @@ class ProductController extends Controller
      */
     public function destroy(Product $product): Response
     {
+        if ($product->hasStoredImage()) {
+            Storage::disk('public')->delete((string) $product->image);
+        }
+
         $product->delete();
 
         return response()->noContent();

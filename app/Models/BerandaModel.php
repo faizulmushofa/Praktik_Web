@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+
 class BerandaModel
 {
     public function getNavLinks(): array
@@ -11,7 +14,7 @@ class BerandaModel
             ['label' => 'Katalog & Racik', 'href' => '#katalog', 'active' => false],
             ['label' => 'Cara Seduh', 'href' => '#seduh', 'active' => false],
             ['label' => 'Lacak Batch', 'href' => url('/batch'), 'active' => false],
-            ['label' => 'Cerita & Pesan Petani', 'href' => url('/cerita'), 'active' => false],
+            ['label' => 'Upload Produk', 'href' => url('/panel/products'), 'active' => false],
         ];
     }
 
@@ -61,6 +64,29 @@ class BerandaModel
     }
 
     public function getProducts(): array
+    {
+        if (Schema::hasTable('products')) {
+            $records = Product::oldest('id')->get();
+
+            if ($records->isNotEmpty()) {
+                return $records->map(fn (Product $product): array => [
+                    'id' => (Str::slug($product->name) ?: 'produk').'-'.$product->id,
+                    'badge' => $product->category ?: '100% MURNI',
+                    'name' => $product->name,
+                    'description' => $product->description ?? '',
+                    'notes' => $product->getFlavorNotes(),
+                    'price' => (int) round((float) $product->price),
+                    'weight' => '200g',
+                    'image' => $product->getImageUrl(),
+                    'default_grind' => 'Halus - Tubruk',
+                ])->all();
+            }
+        }
+
+        return $this->getDefaultProducts();
+    }
+
+    public function getDefaultProducts(): array
     {
         return [
             [

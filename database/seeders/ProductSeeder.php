@@ -16,7 +16,7 @@ class ProductSeeder extends Seeder
         $jsonPath = base_path('_legacy/apps/data/products.json');
         $items = file_exists($jsonPath)
             ? (json_decode((string) file_get_contents($jsonPath), true) ?? [])
-            : (new BerandaModel)->getProducts();
+            : (new BerandaModel)->getDefaultProducts();
 
         foreach ($items as $item) {
             Product::updateOrCreate(

@@ -118,11 +118,26 @@
       },
       "post": {
         "tags": ["2. Products (Protected JWT)"],
-        "summary": "Tambah produk baru (Protected JWT)",
+        "summary": "Tambah produk baru + Upload Foto (Protected JWT)",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "required": true,
           "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "price", "image"],
+                "properties": {
+                  "name": { "type": "string", "example": "Arabica Semeru Petik Merah" },
+                  "price": { "type": "number", "example": 88000 },
+                  "description": { "type": "string", "example": "Manis gula aren dengan aftertaste bersih." },
+                  "detail": { "type": "string", "example": "Brown Sugar, Sweet Citrus" },
+                  "category": { "type": "string", "example": "100% MURNI" },
+                  "origin": { "type": "string", "example": "Malang, Jawa Timur" },
+                  "image": { "type": "string", "format": "binary", "description": "File gambar JPG/PNG/WEBP maksimal 2 MB" }
+                }
+              }
+            },
             "application/json": {
               "schema": {
                 "type": "object",
