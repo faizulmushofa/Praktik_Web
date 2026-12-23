@@ -53,7 +53,7 @@ class BerandaModel
                 'number' => '03',
                 'overline' => '03 — KODE LACAK DI TIAP KEMASAN',
                 'description' => 'Setiap bungkus Kopi Anom memiliki QR Code identitas batch. Scan langsung dari kemasan fisikmu untuk melihat siapa petaninya, kapan dipanen, dan kapan kopimu disangrai.',
-                'badge' => 'Transparansi Fisik: QR Identitas Batch & Petani Malang',
+                'badge' => 'Transparansi Fisik: QR Identitas Batch',
                 'image' => asset('images/section 3.jpeg'),
                 'image_alt' => 'Kemasan Kopi Anom dengan QR code pelacak batch',
                 'reverse' => false,

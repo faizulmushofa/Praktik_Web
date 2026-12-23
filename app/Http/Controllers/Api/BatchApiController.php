@@ -29,6 +29,8 @@ class BatchApiController extends Controller
             ]);
         }
 
+        $this->normalizeComplexPayload($request);
+
         $validated = $request->validate([
             'kode' => ['required', 'string', 'max:30', 'unique:batches,kode'],
             'tab_label' => ['nullable', 'string', 'max:100'],
@@ -60,10 +62,21 @@ class BatchApiController extends Controller
             'takaran_barista' => ['nullable', 'string', 'max:100'],
             'flavor_title' => ['nullable', 'string', 'max:120'],
             'flavor_notes' => ['nullable', 'array'],
+            'flavor_notes.*' => ['string', 'max:60'],
             'roaster_note' => ['nullable', 'string'],
             'roaster_verifier' => ['nullable', 'string', 'max:100'],
             'scores' => ['nullable', 'array'],
+            'scores.*' => ['numeric', 'min:0', 'max:5'],
             'timeline' => ['nullable', 'array'],
+            'timeline.*.step' => ['nullable', 'string', 'max:10'],
+            'timeline.*.date' => ['nullable', 'string', 'max:100'],
+            'timeline.*.title' => ['nullable', 'string', 'max:150'],
+            'timeline.*.desc' => ['nullable', 'string'],
+            'timeline.*.stats' => ['nullable', 'array'],
+            'timeline.*.image' => ['nullable', 'string', 'max:255'],
+            'timeline.*.image_alt' => ['nullable', 'string', 'max:150'],
+            'timeline_images' => ['nullable', 'array'],
+            'timeline_images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], Product::imageValidationMessages());
 
         $kode = strtoupper(trim($validated['kode']));
@@ -89,6 +102,17 @@ class BatchApiController extends Controller
             $storedPath = (string) $request->file('thumbnail_file')->store('batches', 'public');
             $thumbnailUrl = '/storage/'.$storedPath;
         }
+
+        $timeline = $this->hydrateTimeline(
+            $validated['timeline'] ?? null,
+            $this->defaultTimeline($roastDate, $thumbnailUrl),
+            $request,
+        );
+
+        $scores = $this->normalizeScores($validated['scores'] ?? null);
+        $flavorNotes = ! empty($validated['flavor_notes'])
+            ? array_values($validated['flavor_notes'])
+            : ['Petik Merah', 'Clean Finish', 'Fresh Roast'];
 
         $batch = Batch::create([
             'kode' => $kode,
@@ -121,19 +145,11 @@ class BatchApiController extends Controller
             'takaran_tubruk' => ($validated['takaran_tubruk'] ?? null) ?: '1,5 Sdm + 200ml Air 92°C',
             'takaran_barista' => ($validated['takaran_barista'] ?? null) ?: 'Rasio 1:15 (15g : 225ml)',
             'flavor_title' => ($validated['flavor_title'] ?? null) ?: "Karakter Seduh {$shortTitle}",
-            'flavor_notes' => $validated['flavor_notes'] ?? ['Petik Merah', 'Clean Finish', 'Fresh Roast'],
+            'flavor_notes' => $flavorNotes,
             'roaster_note' => ($validated['roaster_note'] ?? null) ?: 'Disangrai segar dalam micro-batch untuk menonjolkan karakter alami kopi lereng Malang.',
             'roaster_verifier' => ($validated['roaster_verifier'] ?? null) ?: 'Head Roaster Kopi Anom',
-            'scores' => $validated['scores'] ?? [
-                'Aroma' => 4.5,
-                'Acidity' => 4.0,
-                'Sweetness' => 4.4,
-                'Body' => 4.2,
-                'Clean Finish' => 4.5,
-            ],
-            'timeline' => array_key_exists('timeline', $validated) && is_array($validated['timeline'])
-                ? $validated['timeline']
-                : $this->defaultTimeline($roastDate, $thumbnailUrl),
+            'scores' => $scores,
+            'timeline' => $timeline,
         ]);
 
         return response()->json([
@@ -167,6 +183,8 @@ class BatchApiController extends Controller
             ], 404);
         }
 
+        $this->normalizeComplexPayload($request);
+
         $validated = $request->validate([
             'tab_label' => ['sometimes', 'required', 'string', 'max:100'],
             'quick_pick' => ['sometimes', 'boolean'],
@@ -181,20 +199,74 @@ class BatchApiController extends Controller
             'price_label' => ['nullable', 'string', 'max:60'],
             'preorder_notice' => ['nullable', 'string', 'max:255'],
             'title' => ['sometimes', 'required', 'string', 'max:150'],
-            'short_title' => ['sometimes', 'required', 'string', 'max:100'],
-            'subtitle' => ['sometimes', 'required', 'string'],
+            'short_title' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'subtitle' => ['sometimes', 'nullable', 'string'],
             'lokasi' => ['sometimes', 'nullable', 'string', 'max:120'],
             'varietas' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'asal_kebun' => ['sometimes', 'nullable', 'string', 'max:80'],
+            'kadar_air' => ['sometimes', 'nullable', 'string', 'max:50'],
             'tanggal_roasting' => ['sometimes', 'nullable', 'string', 'max:60'],
+            'puncak_rasa' => ['sometimes', 'nullable', 'string', 'max:60'],
+            'status_tahap_5' => ['sometimes', 'nullable', 'string', 'max:150'],
+            'tahap_5_desc' => ['sometimes', 'nullable', 'string'],
+            'takaran_tubruk' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'takaran_barista' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'flavor_title' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'flavor_notes' => ['sometimes', 'nullable', 'array'],
+            'flavor_notes.*' => ['string', 'max:60'],
+            'roaster_note' => ['sometimes', 'nullable', 'string'],
+            'roaster_verifier' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'scores' => ['sometimes', 'nullable', 'array'],
+            'scores.*' => ['numeric', 'min:0', 'max:5'],
+            'timeline' => ['sometimes', 'nullable', 'array'],
+            'timeline.*.step' => ['nullable', 'string', 'max:10'],
+            'timeline.*.date' => ['nullable', 'string', 'max:100'],
+            'timeline.*.title' => ['nullable', 'string', 'max:150'],
+            'timeline.*.desc' => ['nullable', 'string'],
+            'timeline.*.stats' => ['nullable', 'array'],
+            'timeline.*.image' => ['nullable', 'string', 'max:255'],
+            'timeline.*.image_alt' => ['nullable', 'string', 'max:150'],
             'thumbnail_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'timeline_images' => ['nullable', 'array'],
+            'timeline_images.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ], Product::imageValidationMessages());
 
-        unset($validated['thumbnail_file']);
+        unset($validated['thumbnail_file'], $validated['timeline_images']);
 
         if ($request->hasFile('thumbnail_file')) {
-            $this->deleteStoredThumbnail($batch->thumbnail);
+            $this->deleteStoredFile($batch->thumbnail);
             $storedPath = (string) $request->file('thumbnail_file')->store('batches', 'public');
             $validated['thumbnail'] = '/storage/'.$storedPath;
+        }
+
+        if (array_key_exists('scores', $validated)) {
+            $validated['scores'] = $this->normalizeScores($validated['scores'], is_array($batch->scores) ? $batch->scores : []);
+        }
+
+        if (array_key_exists('timeline', $validated) || $request->hasFile('timeline_images')) {
+            $fallbackTimeline = is_array($batch->timeline) && $batch->timeline !== []
+                ? $batch->timeline
+                : $this->defaultTimeline($batch->tanggal_roasting ?? '', $batch->thumbnail ?? '/images/arabica.jpeg');
+
+            $validated['timeline'] = $this->hydrateTimeline(
+                $validated['timeline'] ?? $fallbackTimeline,
+                $fallbackTimeline,
+                $request,
+            );
+        }
+
+        if (array_key_exists('short_title', $validated)) {
+            $shortTitle = ($validated['short_title'] ?: null) ?? ($validated['title'] ?? $batch->title);
+            $validated['short_title'] = $shortTitle;
+            if (! isset($validated['tab_label'])) {
+                $validated['tab_label'] = "{$batch->kode}: {$shortTitle}";
+            }
+        }
+
+        foreach (['subtitle', 'lokasi', 'varietas', 'asal_kebun', 'kadar_air', 'tanggal_roasting', 'puncak_rasa', 'status_tahap_5', 'tahap_5_desc', 'takaran_tubruk', 'takaran_barista', 'flavor_title', 'roaster_note', 'roaster_verifier'] as $nonNullColumn) {
+            if (array_key_exists($nonNullColumn, $validated) && ($validated[$nonNullColumn] === null || $validated[$nonNullColumn] === '')) {
+                unset($validated[$nonNullColumn]);
+            }
         }
 
         $statusType = $validated['status_type'] ?? $batch->status_type;
@@ -239,7 +311,12 @@ class BatchApiController extends Controller
             ], 404);
         }
 
-        $this->deleteStoredThumbnail($batch->thumbnail);
+        $this->deleteStoredFile($batch->thumbnail);
+        foreach ((array) $batch->timeline as $stage) {
+            if (is_array($stage) && isset($stage['image'])) {
+                $this->deleteStoredFile((string) $stage['image']);
+            }
+        }
         $batch->delete();
 
         return response()->json([
@@ -247,9 +324,151 @@ class BatchApiController extends Controller
         ], 200);
     }
 
-    private function deleteStoredThumbnail(?string $thumbnail): void
+    private function normalizeComplexPayload(Request $request): void
     {
-        $path = (string) $thumbnail;
+        $merges = [];
+
+        $rawNotes = $request->input('flavor_notes');
+        if (is_string($rawNotes)) {
+            $trimmed = trim($rawNotes);
+            if ($trimmed === '') {
+                $merges['flavor_notes'] = [];
+            } elseif (str_starts_with($trimmed, '[')) {
+                $decoded = json_decode($trimmed, true);
+                $merges['flavor_notes'] = is_array($decoded) ? array_values(array_filter(array_map('strval', $decoded))) : [];
+            } else {
+                $merges['flavor_notes'] = array_values(array_filter(array_map('trim', explode(',', $trimmed))));
+            }
+        }
+
+        $rawScores = $request->input('scores');
+        if (is_string($rawScores) && trim($rawScores) !== '') {
+            $decoded = json_decode($rawScores, true);
+            if (is_array($decoded)) {
+                $merges['scores'] = $decoded;
+            }
+        }
+
+        $rawTimeline = $request->input('timeline');
+        if (is_string($rawTimeline) && trim($rawTimeline) !== '') {
+            $decoded = json_decode($rawTimeline, true);
+            if (is_array($decoded)) {
+                $rawTimeline = $decoded;
+            }
+        }
+
+        if (is_array($rawTimeline)) {
+            foreach ($rawTimeline as $idx => $stage) {
+                if (is_array($stage) && isset($stage['stats']) && is_string($stage['stats'])) {
+                    $rawTimeline[$idx]['stats'] = array_values(array_filter(array_map('trim', explode(',', $stage['stats']))));
+                }
+            }
+            $merges['timeline'] = $rawTimeline;
+        }
+
+        if ($merges !== []) {
+            $request->merge($merges);
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $scores
+     * @param  array<string, float>  $fallback
+     * @return array<string, float>
+     */
+    private function normalizeScores(?array $scores, array $fallback = []): array
+    {
+        $defaults = $fallback !== [] ? $fallback : [
+            'Aroma' => 4.5,
+            'Acidity' => 4.0,
+            'Sweetness' => 4.4,
+            'Body' => 4.2,
+            'Clean Finish' => 4.5,
+        ];
+
+        if (! is_array($scores) || $scores === []) {
+            return $defaults;
+        }
+
+        $normalized = [];
+        foreach ($defaults as $label => $defaultVal) {
+            $val = $scores[$label] ?? $defaultVal;
+            $normalized[$label] = round(max(0.0, min(5.0, (float) $val)), 1);
+        }
+
+        foreach ($scores as $label => $val) {
+            if (! array_key_exists((string) $label, $normalized) && is_numeric($val)) {
+                $normalized[(string) $label] = round(max(0.0, min(5.0, (float) $val)), 1);
+            }
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * @param  array<int, mixed>|null  $incoming
+     * @param  list<array<string, mixed>>  $fallback
+     * @return list<array<string, mixed>>
+     */
+    private function hydrateTimeline(?array $incoming, array $fallback, Request $request): array
+    {
+        if (! is_array($incoming)) {
+            $incoming = $fallback;
+        }
+
+        if ($incoming === []) {
+            return [];
+        }
+
+        $uploadedFiles = $request->file('timeline_images', []);
+        $result = [];
+
+        foreach (array_values($incoming) as $idx => $stage) {
+            if (! is_array($stage)) {
+                continue;
+            }
+
+            $base = $fallback[$idx] ?? [
+                'step' => str_pad((string) ($idx + 1), 2, '0', STR_PAD_LEFT),
+                'date' => '-',
+                'title' => 'Tahap '.($idx + 1),
+                'desc' => '',
+                'stats' => [],
+                'image' => '/images/sangrai.jpeg',
+                'image_alt' => 'Tahap batch Kopi Anom',
+            ];
+
+            $image = (string) (($stage['image'] ?? '') ?: $base['image']);
+            if (is_array($uploadedFiles) && isset($uploadedFiles[$idx]) && $uploadedFiles[$idx]->isValid()) {
+                $this->deleteStoredFile($base['image'] ?? null);
+                $stored = (string) $uploadedFiles[$idx]->store('batches', 'public');
+                $image = '/storage/'.$stored;
+            }
+
+            $stats = $stage['stats'] ?? $base['stats'];
+            if (is_string($stats)) {
+                $stats = array_values(array_filter(array_map('trim', explode(',', $stats))));
+            }
+
+            $title = trim((string) (($stage['title'] ?? '') ?: $base['title']));
+
+            $result[] = [
+                'step' => trim((string) (($stage['step'] ?? '') ?: $base['step'])),
+                'date' => trim((string) (($stage['date'] ?? '') ?: $base['date'])),
+                'title' => $title,
+                'desc' => trim((string) (($stage['desc'] ?? '') ?: $base['desc'])),
+                'stats' => is_array($stats) ? array_values($stats) : [],
+                'image' => $image,
+                'image_alt' => trim((string) (($stage['image_alt'] ?? '') ?: $title)),
+            ];
+        }
+
+        return $result;
+    }
+
+    private function deleteStoredFile(?string $urlPath): void
+    {
+        $path = (string) $urlPath;
         if (str_starts_with($path, '/storage/batches/')) {
             Storage::disk('public')->delete(Str::after($path, '/storage/'));
         }
