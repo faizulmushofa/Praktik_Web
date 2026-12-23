@@ -1,0 +1,24 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kopianom-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:80"
+    environment:
+      APP_NAME: "Kopi Anom"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: "https://kopianom.my.id"
+      CORS_ALLOWED_ORIGINS: "https://kopianom.my.id,https://www.kopianom.my.id"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/data/database.sqlite
+    volumes:
+      - kopianom_storage:/var/www/html/storage/app/public
+      - kopianom_db:/var/www/html/database/data
+
+volumes:
+  kopianom_storage:
+  kopianom_db:
