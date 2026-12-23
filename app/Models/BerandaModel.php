@@ -34,7 +34,7 @@ class BerandaModel
                 'overline' => '01 — PETIK MERAH & JEMUR PARA-PARA',
                 'description' => 'Dipanen hanya saat ceri matang sempurna di satu desa di Malang, lalu dijemur di atas para-para bersih (bukan di tanah atau aspal). Bebas biji cacat dan bebas bau tanah.',
                 'badge' => 'Sortir Petik Merah 100% • Kadar Air 11%-12%',
-                'image' => 'https://images.unsplash.com/photo-1610632380989-680fe40816c6?auto=format&fit=crop&w=1000&q=80',
+                'image' => asset('images/petikmerah.jpeg'),
                 'image_alt' => 'Petani menyortir biji kopi petik merah di atas para-para',
                 'reverse' => false,
                 'has_qr' => false,
@@ -44,7 +44,7 @@ class BerandaModel
                 'overline' => '02 — SANGRAI BATCH KECIL: NIKMAT TUBRUK MAUPUN BARISTA',
                 'description' => 'Disangrai segar per batch untuk mengeluarkan manis alami kopi. Mau diseduh praktis sebagai Kopi Tubruk rumahan pakai sendok makan, atau diseduh presisi dengan alat Barista, rasanya tetap bersih dan kaya aroma.',
                 'badge' => 'Fresh Micro-Batch • Nyaman untuk Tubruk & Manual Brew',
-                'image' => 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1000&q=80',
+                'image' => asset('images/sangrai.jpeg'),
                 'image_alt' => 'Proses pendinginan biji kopi yang baru disangrai di mesin roaster',
                 'reverse' => true,
                 'has_qr' => false,
@@ -54,7 +54,7 @@ class BerandaModel
                 'overline' => '03 — KODE LACAK DI TIAP KEMASAN',
                 'description' => 'Setiap bungkus Kopi Anom memiliki QR Code identitas batch. Scan langsung dari kemasan fisikmu untuk melihat siapa petaninya, kapan dipanen, dan kapan kopimu disangrai.',
                 'badge' => 'Transparansi Fisik: QR Identitas Batch & Petani Malang',
-                'image' => 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=1000&q=80',
+                'image' => asset('images/section 3.jpeg'),
                 'image_alt' => 'Kemasan Kopi Anom dengan QR code pelacak batch',
                 'reverse' => false,
                 'has_qr' => true,
@@ -77,7 +77,7 @@ class BerandaModel
                     'price' => (int) round((float) $product->price),
                     'weight' => '200g',
                     'image' => $product->getImageUrl(),
-                    'default_grind' => 'Halus - Tubruk',
+                    'default_grind' => 'Halus',
                 ])->all();
             }
         }
@@ -89,48 +89,48 @@ class BerandaModel
     {
         return [
             [
-                'id' => 'fine-robusta-malang',
+                'id' => 'robusta',
                 'badge' => '100% MURNI',
-                'name' => 'Fine Robusta Malang',
-                'description' => 'Body tebal dengan cokelat pekat, mantap untuk tubruk & kopi susu.',
+                'name' => 'Robusta',
+                'description' => 'Kopi robusta pilihan lereng Malang dengan body tebal, cokelat pekat, dan karakter kuat untuk tubruk maupun kopi susu.',
                 'notes' => ['Dark Cocoa', 'Bold'],
                 'price' => 65000,
                 'weight' => '200g',
-                'image' => 'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=500&q=80',
-                'default_grind' => 'Halus - Tubruk',
+                'image' => asset('images/robusta.jpeg'),
+                'default_grind' => 'Halus',
             ],
             [
-                'id' => 'arabica-malang',
+                'id' => 'arabica',
                 'badge' => '100% MURNI',
-                'name' => 'Arabica Malang',
-                'description' => 'Aroma gula aren & citrus segar dengan hasil seduh yang bersih.',
+                'name' => 'Arabica',
+                'description' => 'Kopi arabika dataran tinggi Malang dengan aroma gula aren, sentuhan citrus segar, dan aftertaste yang bersih.',
                 'notes' => ['Brown Sugar', 'Citrus'],
                 'price' => 85000,
                 'weight' => '200g',
-                'image' => 'https://images.unsplash.com/photo-1611854779393-1b2da9d400fe?auto=format&fit=crop&w=500&q=80',
-                'default_grind' => 'Halus - Tubruk',
+                'image' => asset('images/arabica.jpeg'),
+                'default_grind' => 'Halus',
             ],
             [
-                'id' => 'rare-excelsa',
+                'id' => 'excelsa',
                 'badge' => '100% MURNI',
-                'name' => 'Rare Excelsa',
-                'description' => 'Varian langka lereng Malang dengan aroma nangka matang yang eksotis.',
+                'name' => 'Excelsa #2',
+                'description' => 'Varian excelsa khas lereng Malang dengan aroma nangka matang yang eksotis dan rasa manis-asam yang seimbang.',
                 'notes' => ['Jackfruit Aroma', 'Sweet Tart'],
                 'price' => 90000,
                 'weight' => '200g',
-                'image' => 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=80',
-                'default_grind' => 'Halus - Tubruk',
+                'image' => asset('images/exelsav2.jpeg'),
+                'default_grind' => 'Halus',
             ],
             [
-                'id' => 'excelsa-wine-process',
+                'id' => 'wine',
                 'badge' => '100% MURNI',
-                'name' => 'Excelsa Wine Process',
-                'description' => 'Fermentasi panjang bernuansa buah tropis & sensasi red winey mewah.',
+                'name' => 'Wine #2',
+                'description' => 'Diproses lewat fermentasi panjang untuk menghasilkan aroma buah tropis yang kompleks dan sensasi red winey yang mewah.',
                 'notes' => ['Red Winey', 'Tropical Fruit'],
                 'price' => 115000,
                 'weight' => '200g',
-                'image' => 'https://images.unsplash.com/photo-1587734195503-904fca47e0e9?auto=format&fit=crop&w=500&q=80',
-                'default_grind' => 'Halus - Tubruk',
+                'image' => asset('images/winev2.jpeg'),
+                'default_grind' => 'Halus',
             ],
         ];
     }
@@ -139,8 +139,8 @@ class BerandaModel
     {
         return [
             'Biji Utuh',
-            'Halus - Tubruk',
-            'Kasar - Barista',
+            'Halus',
+            'Kasar',
         ];
     }
 
@@ -163,9 +163,10 @@ class BerandaModel
                 'image_alt' => 'Kopi Tubruk bersih dalam gelas kaca',
                 'title' => '1. Kopi Tubruk Bersih (Tanpa Alat)',
                 'description' => 'Serat biji petik merah kami padat dan segar. Cukup seduh 1,5 sendok makan dengan 200ml air panas (tunggu 1 menit setelah mendidih) lalu aduk. Dalam 4 menit, ampas otomatis turun rapat ke dasar gelas tanpa rasa sepat.',
-                'best_pair' => 'Fine Robusta Malang & Custom Mix 50:50',
+                'best_pair' => 'Robusta & Custom Mix 50:50',
+                'recommended_targets' => ['robusta', 'blend-50'],
                 'cta' => '↑ Pilih Kopi Giling Halus di Atas',
-                'cta_grind' => 'Halus - Tubruk',
+                'cta_grind' => 'Halus',
                 'dark' => false,
             ],
             [
@@ -175,9 +176,10 @@ class BerandaModel
                 'image_alt' => 'Es Kopi Susu sekelas kafe dengan gula aren',
                 'title' => '2. Es Kopi Susu Sekelas Kafe',
                 'description' => 'Tidak perlu mesin espresso mahal. Seduh pekat 2 sendok makan kopi dengan sedikit air panas (75ml), saring ampasnya, lalu tuang ke atas es batu, susu segar, dan gula aren. Cokelat pekatnya tetap nendang menembus susu.',
-                'best_pair' => 'Fine Robusta Malang & Custom Mix 30:70',
+                'best_pair' => 'Custom Mix 30:70',
+                'recommended_targets' => ['blend-30'],
                 'cta' => '↑ Pilih Kopi untuk Kopi Susu di Atas',
-                'cta_grind' => 'Halus - Tubruk',
+                'cta_grind' => 'Halus',
                 'dark' => false,
             ],
             [
@@ -187,7 +189,8 @@ class BerandaModel
                 'image_alt' => 'Barista menyeduh kopi manual brew V60',
                 'title' => '3. Eksplorasi Aroma Ala Barista',
                 'description' => 'Untuk mengeluarkan ledakan aroma buah nangka matang dan sensasi red winey, seduh dengan rasio 1:15 (15g kopi : 225ml air suhu 92°C) pada V60, French Press, atau Japanese Iced tanpa gula.',
-                'best_pair' => 'Arabica Malang, Rare Excelsa & Excelsa Wine',
+                'best_pair' => 'Arabica, Excelsa & Wine',
+                'recommended_targets' => ['arabica', 'excelsa', 'wine'],
                 'cta' => '↑ Pilih Kopi Eksotis di Atas',
                 'cta_grind' => 'Biji Utuh',
                 'dark' => true,
@@ -207,7 +210,7 @@ class BerandaModel
 
     public function getAdminWhatsapp(): string
     {
-        return '6281234567890';
+        return '62895410668039';
     }
 
     public function getAllData(): array

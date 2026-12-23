@@ -54,7 +54,13 @@ class Product extends Model
             return $image;
         }
 
-        return asset('storage/'.ltrim($image, '/'));
+        $normalized = ltrim($image, '/');
+
+        if (str_starts_with($normalized, 'images/')) {
+            return asset($normalized);
+        }
+
+        return asset('storage/'.$normalized);
     }
 
     /**

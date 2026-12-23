@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BatchApiController;
+use App\Http\Controllers\Api\ShippingController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,8 @@ Route::middleware('throttle:auth')->group(function (): void {
 Route::apiResource('products', ProductController::class)->only(['index', 'show']);
 Route::apiResource('batches', BatchApiController::class)->parameters(['batches' => 'kode'])->only(['index', 'show']);
 Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
+Route::get('shipping/destinations', [ShippingController::class, 'destinations'])->name('api.shipping.destinations');
+Route::post('shipping/cost', [ShippingController::class, 'cost'])->name('api.shipping.cost');
 
 Route::middleware('jwt.auth')->group(function (): void {
     Route::get('me', [AuthController::class, 'me'])->name('api.me');

@@ -192,7 +192,7 @@
                         data-tab-target="daftar"
                         class="py-2 text-xs sm:text-[13px] font-semibold border-b-2 border-transparent text-[#6E6E6A] hover:text-[#111111] transition cursor-pointer whitespace-nowrap"
                     >
-                        Daftar Semua Batch (Aktif &amp; Arsip)
+                        Daftar Semua Batch 
                     </button>
                 </div>
 
@@ -707,7 +707,7 @@
                     Punya kedai kopi atau butuh pasokan biji rutin dari Malang? Dapatkan harga khusus mitra kedai.
                 </p>
                 <a
-                    href="https://wa.me/{{ $adminWhatsapp }}?text={{ urlencode('Halo Tim Roastery Kopi Anom, saya ingin menanyakan harga khusus mitra kedai / pasokan biji rutin dari Malang.') }}"
+                    href="https://wa.me/{{ $adminWhatsapp }}?text={{ rawurlencode("Halo Tim Roastery Kopi Anom, saya ingin konsultasi pasokan biji kopi rutin / harga khusus mitra kedai.\n\nNama: \nNama Kedai/Usaha: \nKota: \nKebutuhan (kg/bulan): ") }}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="inline-flex items-center gap-1.5 bg-white text-[#111111] text-xs font-bold px-5 py-2.5 rounded-full hover:bg-[#F3EFE8] transition shrink-0"
@@ -886,17 +886,17 @@
                             </button>
                             <button
                                 type="button"
-                                data-modal-grind="Halus - Tubruk"
+                                data-modal-grind="Halus"
                                 class="modal-grind-pill py-2 px-2.5 text-center text-xs font-semibold rounded-lg border transition cursor-pointer"
                             >
-                                Halus - Tubruk
+                                Halus
                             </button>
                             <button
                                 type="button"
-                                data-modal-grind="Kasar - Barista"
+                                data-modal-grind="Kasar"
                                 class="modal-grind-pill py-2 px-2.5 text-center text-xs font-semibold rounded-lg border transition cursor-pointer"
                             >
-                                Kasar - Barista
+                                Kasar
                             </button>
                         </div>
                     </div>
@@ -1502,7 +1502,7 @@
 
             let cart = loadSavedCart();
             let selectedModalBatchCode = currentCode || 'ANOM-04-ARG';
-            let modalSelectedGrind = 'Halus - Tubruk';
+            let modalSelectedGrind = 'Halus';
             let modalSelectedQty = 1;
 
             const formatRupiah = (amount) => 'Rp ' + Number(amount).toLocaleString('id-ID');

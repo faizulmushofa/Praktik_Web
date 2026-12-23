@@ -27,6 +27,7 @@ class OrderController extends Controller
             'customer_phone' => ['required', 'string', 'max:20'],
             'customer_address' => ['required', 'string', 'max:500'],
             'customer_postal_code' => ['required', 'string', 'max:10'],
+            'shipping_cost' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'source' => ['nullable', 'string', 'in:beranda,batch,web'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.name' => ['required', 'string', 'max:150'],
@@ -68,7 +69,7 @@ class OrderController extends Controller
                 $batch->decrement('stock_remaining', $totalQty);
             }
 
-            $shippingCost = 10000;
+            $shippingCost = (int) ($validated['shipping_cost'] ?? 10000);
             $grandTotal = $subtotal + $shippingCost;
             $prefix = ($validated['source'] ?? 'web') === 'batch' ? '#ANM-B' : '#ANM-';
 

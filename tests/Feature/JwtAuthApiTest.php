@@ -200,7 +200,7 @@ test('keeps storefront post orders open without jwt while protecting order listi
         'items' => [
             [
                 'name' => 'Arabica Malang #04',
-                'grind' => 'Halus - Tubruk',
+                'grind' => 'Halus',
                 'weight' => '200g',
                 'price' => 85000,
                 'qty' => 1,

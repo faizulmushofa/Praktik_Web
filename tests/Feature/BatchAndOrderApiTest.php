@@ -113,7 +113,7 @@ test('can create an order with validation and decrement batch stock', function (
         'items' => [
             [
                 'name' => 'Arabica Malang #04 [ANOM-04-ARG]',
-                'grind' => 'Halus - Tubruk',
+                'grind' => 'Halus',
                 'weight' => '200g',
                 'price' => 85000,
                 'qty' => 2,

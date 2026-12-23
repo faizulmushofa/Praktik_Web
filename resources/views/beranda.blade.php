@@ -448,7 +448,7 @@
                         Pilih Varian Murni atau Racik Sendiri
                     </h2>
                     <p class="mt-2 text-xs sm:text-sm text-[#6B6A65] leading-relaxed">
-                        Klik tambah pada kopi pilihanmu. Kamu bisa memesan lebih dari satu jenis kopi sekaligus dalam satu pengiriman dari Malang.
+                        Klik tambah pada kopi pilihanmu. Kamu bisa memesan lebih dari satu jenis kopi sekaligus dalam satu pengiriman .
                     </p>
                 </div>
 
@@ -534,7 +534,7 @@
                             @endforeach
                         </div>
 
-                        <div class="rounded-2xl bg-[#141413] text-white p-6 sm:p-8 shadow-sm" data-reveal style="--reveal-delay: 90ms;">
+                        <div data-blend-card class="rounded-2xl bg-[#141413] text-white p-6 sm:p-8 shadow-sm transition-all duration-300" data-reveal style="--reveal-delay: 90ms;">
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-center">
                                 <div class="md:col-span-6">
                                     <span class="inline-block px-2.5 py-1 rounded-full bg-[#242422] text-[#A8E6CF] text-[10px] font-bold uppercase tracking-wider border border-white/10">
@@ -604,7 +604,7 @@
                                                 <button
                                                     type="button"
                                                     data-blend-grind="{{ $grind }}"
-                                                    class="py-2 px-2 rounded-lg border text-xs font-semibold text-center whitespace-nowrap transition-colors duration-200 cursor-pointer {{ $grind === 'Halus - Tubruk' ? 'bg-white text-[#141413] border-white' : 'bg-[#282825] text-[#D4D3CE] border-white/15 hover:border-white/40' }}"
+                                                    class="py-2 px-2 rounded-lg border text-xs font-semibold text-center whitespace-nowrap transition-colors duration-200 cursor-pointer {{ $grind === 'Halus' ? 'bg-white text-[#141413] border-white' : 'bg-[#282825] text-[#D4D3CE] border-white/15 hover:border-white/40' }}"
                                                 >
                                                     {{ $grind }}
                                                 </button>
@@ -613,7 +613,7 @@
 
                                         <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
                                             <div>
-                                                <span id="blend-price-label" class="text-base font-extrabold text-white">Rp 79.000</span>
+                                                <span id="blend-price-label" class="text-base font-extrabold text-white">Rp 85.000</span>
                                                 <span class="text-xs text-[#8E8C86]"> / 200g</span>
                                             </div>
 
@@ -645,20 +645,6 @@
                                 </span>
                             </div>
 
-                            <div class="mt-4 p-3 rounded-xl bg-[#F7F6F2] border border-[#ECEAE4]">
-                                <div class="flex items-center justify-between text-[11px] font-semibold text-[#141413]">
-                                    <span id="shipping-slot-label">Slot Ongkir 1 Kg Malang: 0/4 Bungkus</span>
-                                    <span id="shipping-slot-pct" class="text-[#6B6A65]">0%</span>
-                                </div>
-                                <div class="mt-2 w-full h-2 rounded-full bg-[#E5E4DF] overflow-hidden">
-                                    <div
-                                        id="shipping-slot-bar"
-                                        class="h-full rounded-full bg-[#141413] transition-all duration-300 ease-out"
-                                        style="width: 0%;"
-                                    ></div>
-                                </div>
-                            </div>
-
                             <div id="nota-empty-state" class="mt-5 py-6 px-4 rounded-xl border border-dashed border-[#DEDCD5] bg-[#FAF9F6] text-center">
                                 <div class="w-10 h-10 mx-auto rounded-full bg-[#F1F0EC] text-[#5C5B57] flex items-center justify-center">
                                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -667,7 +653,7 @@
                                 </div>
                                 <p class="mt-3 text-xs font-bold text-[#141413]">Nota Pesanan Masih Kosong</p>
                                 <p class="mt-1 text-[11px] text-[#6B6A65] leading-relaxed">
-                                    Pilih varian kopi murni atau atur racikan sendirimu di kolom sebelah kiri untuk mengisi slot pengiriman.
+                                    Pilih varian kopi murni atau atur racikan sendirimu di kolom sebelah kiri untuk mengisi nota pesanan.
                                 </p>
                             </div>
 
@@ -680,7 +666,7 @@
                                         <span id="nota-subtotal" class="font-semibold text-[#141413]">Rp 0</span>
                                     </div>
                                     <div class="flex items-center justify-between text-[#6B6A65]">
-                                        <span>Ongkir (Malang)</span>
+                                        <span id="nota-shipping-label">Ongkir (Malang)</span>
                                         <span id="nota-shipping" class="font-semibold text-[#141413]">Rp 10.000</span>
                                     </div>
                                 </div>
@@ -690,7 +676,7 @@
                                     <span id="nota-total" class="text-base font-extrabold text-[#141413]">Rp 0</span>
                                 </div>
 
-                                <div class="mt-4 py-2.5 px-3.5 rounded-xl bg-[#F4F3EF] text-center text-[11px] font-medium text-[#5C5B57]">
+                                <div id="nota-etd" class="mt-4 py-2.5 px-3.5 rounded-xl bg-[#F4F3EF] text-center text-[11px] font-medium text-[#5C5B57]">
                                     Estimasi pengiriman 2-3 hari kerja
                                 </div>
                             </div>
@@ -709,11 +695,45 @@
                                     <input
                                         id="nama-penerima"
                                         type="text"
-                                        value="Budi Santoso"
+                                        value=""
                                         required
                                         class="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E4DF] bg-white text-xs text-[#141413] placeholder:text-[#A3A19B] focus:outline-none focus:border-[#141413] transition-colors"
                                         placeholder="Nama lengkap penerima"
                                     >
+                                </div>
+
+                                <div class="relative">
+                                    <label for="destination-search" class="block text-[11px] font-semibold text-[#5C5B57] mb-1.5">
+                                        Kota / Kecamatan Tujuan (Cek Ongkir)
+                                    </label>
+                                    <input
+                                        id="destination-search"
+                                        type="text"
+                                        autocomplete="off"
+                                        class="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E4DF] bg-white text-xs text-[#141413] placeholder:text-[#A3A19B] focus:outline-none focus:border-[#141413] transition-colors"
+                                        placeholder="Ketik nama kota/kecamatan (min. 2 huruf)"
+                                    >
+                                    <input id="destination-id" type="hidden" value="">
+                                    <div
+                                        id="destination-results"
+                                        class="hidden absolute z-20 left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-lg border border-[#E5E4DF] bg-white shadow-lg divide-y divide-[#F1F0EC]"
+                                    ></div>
+                                    <p id="shipping-status-text" class="mt-1 text-[10px] text-[#7A7872]">
+                                        Opsional: pilih tujuan untuk menghitung ongkir otomatis dari Malang.
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <label for="shipping-service-select" class="block text-[11px] font-semibold text-[#5C5B57] mb-1.5">
+                                        Pilih Kurir &amp; Layanan
+                                    </label>
+                                    <select
+                                        id="shipping-service-select"
+                                        disabled
+                                        class="w-full px-3.5 py-2.5 rounded-lg border border-[#E5E4DF] bg-white text-xs text-[#141413] focus:outline-none focus:border-[#141413] transition-colors disabled:bg-[#F7F6F2] disabled:text-[#8E8C86]"
+                                    >
+                                        <option value="">Default Malang — Rp 10.000</option>
+                                    </select>
                                 </div>
 
                                 <div>
@@ -837,6 +857,7 @@
                             <a
                                 href="#katalog"
                                 data-ritual-grind="{{ $ritual['cta_grind'] }}"
+                                data-ritual-targets="{{ implode(',', $ritual['recommended_targets'] ?? []) }}"
                                 class="mt-auto pt-5 inline-flex items-center text-xs font-bold transition {{ $ritual['dark'] ? 'text-[#4ADE80] hover:text-[#6EE7B7]' : 'text-[#181512] hover:underline' }}"
                             >
                                 {{ $ritual['cta'] }}
@@ -855,7 +876,7 @@
                     Punya kedai kopi atau butuh pasokan biji rutin dari Malang? Dapatkan harga khusus mitra kedai.
                 </p>
                 <a
-                    href="https://wa.me/{{ $adminWhatsapp }}?text={{ urlencode('Halo Tim Roastery Kopi Anom, saya ingin menanyakan harga khusus mitra kedai / pasokan biji rutin dari Malang.') }}"
+                    href="https://wa.me/{{ $adminWhatsapp }}?text={{ rawurlencode("Halo Tim Roastery Kopi Anom, saya ingin konsultasi pasokan biji kopi rutin / harga khusus mitra kedai.\n\nNama: \nNama Kedai/Usaha: \nKota: \nKebutuhan (kg/bulan): ") }}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="inline-flex items-center gap-1.5 bg-white text-[#111111] text-xs font-bold px-5 py-2.5 rounded-full hover:bg-[#F3EFE8] transition shrink-0"
@@ -970,8 +991,8 @@
                     <span id="invoice-subtotal" class="font-semibold text-[#141413]">Rp 0</span>
                 </div>
                 <div class="flex justify-between text-[#6B6A65]">
-                    <span>Ongkir (Malang)</span>
-                    <span class="font-semibold text-[#141413]">Rp 10.000</span>
+                    <span id="invoice-shipping-label">Ongkir (Malang)</span>
+                    <span id="invoice-shipping-cost" class="font-semibold text-[#141413]">Rp 10.000</span>
                 </div>
                 <div class="flex justify-between pt-2 border-t border-[#ECEAE4] text-sm font-extrabold text-[#141413]">
                     <span>Total Pembayaran</span>
@@ -1014,8 +1035,11 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const productsData = window.productsData || [];
-            const shippingCost = {{ $shippingCost }};
-            const maxSlotPacks = {{ $maxSlotPacks }};
+            const defaultShippingCost = {{ $shippingCost }};
+            let shippingCost = defaultShippingCost;
+            let shippingLabel = 'Ongkir (Malang)';
+            let shippingEtd = 'Estimasi pengiriman 2-3 hari kerja';
+            let lastFetchedWeight = null;
             const adminWhatsapp = '{{ $adminWhatsapp }}';
             const CART_STORAGE_KEY = 'kopi_anom_cart_v1';
             const CUSTOMER_STORAGE_KEY = 'kopi_anom_customer_v1';
@@ -1053,7 +1077,7 @@
 
             let cart = loadSavedCart();
             let blendArabica = 70;
-            let blendGrind = 'Halus - Tubruk';
+            let blendGrind = 'Halus';
 
             const formatRupiah = (amount) => 'Rp ' + Number(amount).toLocaleString('id-ID');
 
@@ -1095,10 +1119,66 @@
                 });
             });
 
+            let highlightTimer = null;
+            const clearRecommendationHighlights = () => {
+                document.querySelectorAll('[data-recommendation-pill]').forEach((el) => el.remove());
+                document.querySelectorAll('[data-product-card], [data-blend-card]').forEach((card) => {
+                    card.classList.remove('ring-2', 'ring-amber-500', 'ring-offset-4', 'shadow-xl');
+                });
+            };
+
             document.querySelectorAll('[data-ritual-grind]').forEach((link) => {
-                link.addEventListener('click', () => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
                     const targetGrind = link.dataset.ritualGrind;
+                    const targets = (link.dataset.ritualTargets || '')
+                        .split(',')
+                        .map((t) => t.trim().toLowerCase())
+                        .filter(Boolean);
+
                     productsData.forEach((p) => syncProductGrindUI(p.id, targetGrind));
+                    if (typeof syncBlendGrindUI === 'function') {
+                        syncBlendGrindUI(targetGrind);
+                    }
+
+                    clearRecommendationHighlights();
+                    clearTimeout(highlightTimer);
+
+                    const highlightedCards = [];
+
+                    document.querySelectorAll('[data-product-card]').forEach((card) => {
+                        const cardId = (card.dataset.productCard || '').toLowerCase();
+                        const matched = targets.some((t) => !t.startsWith('blend-') && (cardId === t || cardId.startsWith(`${t}-`)));
+                        if (matched) {
+                            highlightedCards.push(card);
+                        }
+                    });
+
+                    const blendTarget = targets.find((t) => t.startsWith('blend-'));
+                    if (blendTarget) {
+                        const ratio = Number(blendTarget.replace('blend-', ''));
+                        if (!Number.isNaN(ratio) && typeof syncBlendUI === 'function') {
+                            syncBlendUI(ratio);
+                        }
+                        const blendCard = document.querySelector('[data-blend-card]');
+                        if (blendCard) {
+                            highlightedCards.push(blendCard);
+                        }
+                    }
+
+                    highlightedCards.forEach((card) => {
+                        card.classList.add('ring-2', 'ring-amber-500', 'ring-offset-4', 'shadow-xl');
+                        const pill = document.createElement('div');
+                        pill.dataset.recommendationPill = 'true';
+                        pill.className = 'mb-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wider self-start';
+                        pill.textContent = '★ Rekomendasi Cara Seduh';
+                        card.prepend(pill);
+                    });
+
+                    const scrollTarget = highlightedCards[0] || document.getElementById('katalog');
+                    scrollTarget?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                    highlightTimer = setTimeout(clearRecommendationHighlights, 2000);
                 });
             });
 
@@ -1112,7 +1192,8 @@
             const blendGrindBtns = document.querySelectorAll('[data-blend-grind]');
             const addCustomBlendBtn = document.getElementById('add-custom-blend-btn');
 
-            const getBlendPrice = (arabica) => Math.round((65000 * (100 - arabica) + 85000 * arabica) / 100);
+            const arabicaBlendPrice = Number(productsData.find((p) => String(p.name || '').toLowerCase().includes('arabica'))?.price) || 85000;
+            const getBlendPrice = () => arabicaBlendPrice;
 
             const getBlendFlavor = (arabica) => {
                 if (arabica >= 80) {
@@ -1217,14 +1298,14 @@
             });
 
             const notaBadge = document.getElementById('nota-item-badge');
-            const slotLabel = document.getElementById('shipping-slot-label');
-            const slotPct = document.getElementById('shipping-slot-pct');
-            const slotBar = document.getElementById('shipping-slot-bar');
             const notaEmptyState = document.getElementById('nota-empty-state');
             const notaActiveContent = document.getElementById('nota-active-content');
             const notaItemsList = document.getElementById('nota-items-list');
             const notaSubtotalEl = document.getElementById('nota-subtotal');
+            const notaShippingLabelEl = document.getElementById('nota-shipping-label');
+            const notaShippingEl = document.getElementById('nota-shipping');
             const notaTotalEl = document.getElementById('nota-total');
+            const notaEtdEl = document.getElementById('nota-etd');
             const formErrorMsg = document.getElementById('form-error-msg');
 
             const addItemToCart = (itemObj, qtyToAdd = 1) => {
@@ -1274,15 +1355,6 @@
                 const grandTotal = totalQty > 0 ? subtotal + shippingCost : 0;
 
                 notaBadge.textContent = `${totalQty} Item`;
-
-                const pct = Math.min(100, Math.round((totalQty / maxSlotPacks) * 100));
-                slotLabel.textContent = totalQty >= maxSlotPacks
-                    ? `Slot Ongkir 1 Kg Malang: ${totalQty}/4 Bungkus (Penuh!)`
-                    : `Slot Ongkir 1 Kg Malang: ${totalQty}/4 Bungkus`;
-                slotPct.textContent = `${pct}%`;
-                slotBar.style.width = `${pct}%`;
-                slotBar.classList.toggle('bg-emerald-600', totalQty >= maxSlotPacks);
-                slotBar.classList.toggle('bg-[#141413]', totalQty < maxSlotPacks);
 
                 if (totalQty === 0) {
                     notaEmptyState.classList.remove('hidden');
@@ -1344,13 +1416,182 @@
                 });
 
                 notaSubtotalEl.textContent = formatRupiah(subtotal);
+                if (notaShippingLabelEl) notaShippingLabelEl.textContent = shippingLabel;
+                if (notaShippingEl) notaShippingEl.textContent = formatRupiah(shippingCost);
+                if (notaEtdEl) notaEtdEl.textContent = shippingEtd;
                 notaTotalEl.textContent = formatRupiah(grandTotal);
+
+                const totalWeightGrams = Math.max(200, totalQty * 200);
+                const selectedDestinationId = document.getElementById('destination-id')?.value || '';
+                if (selectedDestinationId && lastFetchedWeight !== totalWeightGrams && typeof window.refreshShippingRates === 'function') {
+                    window.refreshShippingRates(totalWeightGrams);
+                }
             };
 
             const inputName = document.getElementById('nama-penerima');
+            const inputDestinationSearch = document.getElementById('destination-search');
+            const inputDestinationId = document.getElementById('destination-id');
+            const destinationResults = document.getElementById('destination-results');
+            const shippingStatusText = document.getElementById('shipping-status-text');
+            const shippingServiceSelect = document.getElementById('shipping-service-select');
             const inputAddress = document.getElementById('alamat-lengkap');
             const inputPostalCode = document.getElementById('kode-pos');
             const inputPhone = document.getElementById('nomor-telepon');
+
+            let destinationSearchTimer = null;
+            let shippingServices = [];
+
+            const resetShippingToDefault = (message = 'Opsional: pilih tujuan untuk menghitung ongkir otomatis dari Malang.') => {
+                shippingCost = defaultShippingCost;
+                shippingLabel = 'Ongkir (Malang)';
+                shippingEtd = 'Estimasi pengiriman 2-3 hari kerja';
+                shippingServices = [];
+                lastFetchedWeight = null;
+                if (shippingServiceSelect) {
+                    shippingServiceSelect.innerHTML = `<option value="">Default Malang — ${formatRupiah(defaultShippingCost)}</option>`;
+                    shippingServiceSelect.disabled = true;
+                }
+                if (shippingStatusText) shippingStatusText.textContent = message;
+                renderNota();
+            };
+
+            const applySelectedService = (idx) => {
+                const chosen = shippingServices[idx];
+                if (!chosen) return;
+                shippingCost = Number(chosen.cost) || defaultShippingCost;
+                const codeLabel = (chosen.code || '').toUpperCase();
+                shippingLabel = `Ongkir (${codeLabel} ${chosen.service})`.trim();
+                shippingEtd = chosen.etd ? `Estimasi pengiriman ${chosen.etd}` : 'Estimasi mengikuti layanan kurir';
+                renderNota();
+            };
+
+            window.refreshShippingRates = async (weightOverride = null) => {
+                const destinationId = (inputDestinationId?.value || '').trim();
+                if (!destinationId) return;
+
+                const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+                const weight = weightOverride || Math.max(200, totalQty * 200);
+                lastFetchedWeight = weight;
+
+                if (shippingStatusText) {
+                    shippingStatusText.textContent = `Menghitung ongkir (${weight}g) dari Malang...`;
+                }
+
+                try {
+                    const response = await fetch('/api/shipping/cost', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            destination_id: destinationId,
+                            weight,
+                        }),
+                    });
+
+                    if (!response.ok) {
+                        resetShippingToDefault('Gagal mengambil tarif kurir, menggunakan ongkir default.');
+                        return;
+                    }
+
+                    const payload = await response.json();
+                    const rates = Array.isArray(payload?.data) ? payload.data : [];
+                    if (rates.length === 0) {
+                        resetShippingToDefault('Tarif kurir tidak ditemukan untuk tujuan ini, menggunakan ongkir default.');
+                        return;
+                    }
+
+                    shippingServices = rates;
+                    if (shippingServiceSelect) {
+                        shippingServiceSelect.innerHTML = rates.map((rate, idx) => {
+                            const etdText = rate.etd ? ` (${rate.etd})` : '';
+                            return `<option value="${idx}">${escapeHtml((rate.code || '').toUpperCase())} ${escapeHtml(rate.service)} — ${formatRupiah(rate.cost)}${escapeHtml(etdText)}</option>`;
+                        }).join('');
+                        shippingServiceSelect.disabled = false;
+                        shippingServiceSelect.value = '0';
+                    }
+                    if (shippingStatusText) {
+                        shippingStatusText.textContent = `Tarif otomatis aktif (${weight}g) dari Malang.`;
+                    }
+                    applySelectedService(0);
+                } catch {
+                    resetShippingToDefault('Koneksi cek ongkir bermasalah, menggunakan ongkir default.');
+                }
+            };
+
+            shippingServiceSelect?.addEventListener('change', () => {
+                const idx = Number(shippingServiceSelect.value);
+                if (!Number.isNaN(idx)) {
+                    applySelectedService(idx);
+                }
+            });
+
+            inputDestinationSearch?.addEventListener('input', () => {
+                const query = inputDestinationSearch.value.trim();
+                if (inputDestinationId) inputDestinationId.value = '';
+                clearTimeout(destinationSearchTimer);
+
+                if (query.length < 2) {
+                    destinationResults?.classList.add('hidden');
+                    if (query.length === 0) resetShippingToDefault();
+                    return;
+                }
+
+                destinationSearchTimer = setTimeout(async () => {
+                    try {
+                        const res = await fetch(`/api/shipping/destinations?search=${encodeURIComponent(query)}`, {
+                            headers: { 'Accept': 'application/json' },
+                        });
+                        if (!res.ok) return;
+                        const payload = await res.json();
+                        const list = Array.isArray(payload?.data) ? payload.data : [];
+
+                        if (!destinationResults) return;
+                        if (list.length === 0) {
+                            destinationResults.innerHTML = '<div class="px-3 py-2 text-[11px] text-[#7A7872]">Lokasi tidak ditemukan.</div>';
+                            destinationResults.classList.remove('hidden');
+                            return;
+                        }
+
+                        destinationResults.innerHTML = list.map((loc) => `
+                            <button
+                                type="button"
+                                data-dest-id="${escapeHtml(loc.id)}"
+                                data-dest-label="${escapeHtml(loc.label)}"
+                                data-dest-zip="${escapeHtml(loc.zip_code || '')}"
+                                class="w-full text-left px-3 py-2 text-[11px] text-[#141413] hover:bg-[#F7F6F2] transition-colors cursor-pointer"
+                            >
+                                ${escapeHtml(loc.label)}
+                            </button>
+                        `).join('');
+                        destinationResults.classList.remove('hidden');
+
+                        destinationResults.querySelectorAll('[data-dest-id]').forEach((btn) => {
+                            btn.addEventListener('click', () => {
+                                const destId = btn.dataset.destId || '';
+                                const destLabel = btn.dataset.destLabel || '';
+                                const destZip = btn.dataset.destZip || '';
+
+                                if (inputDestinationSearch) inputDestinationSearch.value = destLabel;
+                                if (inputDestinationId) inputDestinationId.value = destId;
+                                if (destZip && inputPostalCode) {
+                                    inputPostalCode.value = destZip;
+                                    saveCustomer();
+                                }
+                                destinationResults.classList.add('hidden');
+                                window.refreshShippingRates();
+                            });
+                        });
+                    } catch {}
+                }, 300);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (destinationResults && !destinationResults.contains(e.target) && e.target !== inputDestinationSearch) {
+                    destinationResults.classList.add('hidden');
+                }
+            });
 
             const loadSavedCustomer = () => {
                 try {
@@ -1392,6 +1633,8 @@
             const invoiceCustPhone = document.getElementById('invoice-customer-phone');
             const invoiceItemsSummary = document.getElementById('invoice-items-summary');
             const invoiceSubtotal = document.getElementById('invoice-subtotal');
+            const invoiceShippingLabel = document.getElementById('invoice-shipping-label');
+            const invoiceShippingCost = document.getElementById('invoice-shipping-cost');
             const invoiceGrandTotal = document.getElementById('invoice-grand-total');
             const whatsappLink = document.getElementById('whatsapp-confirm-link');
 
@@ -1433,6 +1676,7 @@
                             customer_phone: phone,
                             customer_address: address,
                             customer_postal_code: postalCode,
+                            shipping_cost: shippingCost,
                             source: 'beranda',
                             items: cart.map((item) => ({
                                 name: item.name,
@@ -1468,6 +1712,8 @@
                 if (invoiceCustPostal) invoiceCustPostal.textContent = postalCode;
                 invoiceCustPhone.textContent = phone;
                 invoiceSubtotal.textContent = formatRupiah(subtotal);
+                if (invoiceShippingLabel) invoiceShippingLabel.textContent = shippingLabel;
+                if (invoiceShippingCost) invoiceShippingCost.textContent = formatRupiah(shippingCost);
                 invoiceGrandTotal.textContent = formatRupiah(grandTotal);
 
                 invoiceItemsSummary.innerHTML = cart.map((item) => `
@@ -1488,7 +1734,7 @@
                     ...cart.map((item) => `- ${item.qty}x ${item.name} (${item.grind}, ${item.weight}) = ${formatRupiah(item.price * item.qty)}`),
                     ``,
                     `Subtotal: ${formatRupiah(subtotal)}`,
-                    `Ongkir (Malang): ${formatRupiah(shippingCost)}`,
+                    `${shippingLabel}: ${formatRupiah(shippingCost)}`,
                     `*Total Bayar: ${formatRupiah(grandTotal)}*`,
                     ``,
                     `*Data Pengiriman:*`,
