@@ -1,24 +1,39 @@
 <!DOCTYPE html>
 <html lang="id">
+@php
+    $isSlug = ! empty($isSlugPage);
+    if ($isSlug) {
+        $pageTitle = $initialBatch['title'].' ('.$activeCode.') — Paspor Batch | Kopi Anom';
+        $metaDescription = \Illuminate\Support\Str::limit($initialBatch['subtitle'].' Lokasi: '.$initialBatch['lokasi'].', Varietas: '.$initialBatch['varietas'].'.', 155);
+        $canonicalUrl = route('batch.show', ['slug' => strtolower($activeCode)]);
+    } else {
+        $pageTitle = 'Sistem Lacak Batch & Paspor Kopi — Kopi Anom';
+        $metaDescription = 'Lacak asal kebun, kadar air, tanggal sangrai micro-batch, dan profil rasa setiap kemasan Kopi Anom melalui kode QR paspor batch.';
+        $canonicalUrl = route('batch.lacak');
+    }
+@endphp
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kopi Anom — Sistem Lacak Batch</title>
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $metaDescription }}">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" id="canonical-link" href="{{ $canonicalUrl }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="Kopi Anom">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:image" content="{{ $initialBatch['thumbnail'] }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                },
-            },
-        };
-    </script>
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css'])
+    @else
+        <script src="https://cdn.tailwindcss.com"></script>
+    @endif
     <style>
         body {
             background-color: #F2F2F0;
@@ -232,7 +247,11 @@
                             <img
                                 id="passport-thumbnail"
                                 src="{{ $initialBatch['thumbnail'] }}"
-                                alt="{{ $initialBatch['title'] }}"
+                                alt="Foto kemasan {{ $initialBatch['title'] }} ({{ $initialBatch['kode'] }})"
+                                width="400"
+                                height="400"
+                                fetchpriority="high"
+                                decoding="async"
                                 referrerpolicy="no-referrer"
                                 onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22 viewBox=%220 0 400 400%22%3E%3Crect width=%22400%22 height=%22400%22 fill=%22%23EAE8E3%22/%3E%3Ctext x=%2250%25%22 y=%2248%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22 font-size=%2222%22 fill=%22%23111111%22%3EKOPI ANOM%3C/text%3E%3Ctext x=%2250%25%22 y=%2256%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-size=%2214%22 fill=%22%23666662%22%3EBatch Passport%3C/text%3E%3C/svg%3E';"
                                 class="w-full h-full object-cover"
@@ -354,6 +373,10 @@
                                         <img
                                             src="{{ $stage['image'] }}"
                                             alt="{{ $stage['image_alt'] }}"
+                                            width="384"
+                                            height="256"
+                                            loading="lazy"
+                                            decoding="async"
                                             referrerpolicy="no-referrer"
                                             onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22260%22 viewBox=%220 0 400 260%22%3E%3Crect width=%22400%22 height=%22260%22 fill=%22%23EAE8E3%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22 font-size=%2216%22 fill=%22%23555553%22%3ETahap {{ $stage['step'] }} - Kopi Anom%3C/text%3E%3C/svg%3E';"
                                             class="w-full sm:w-48 h-32 object-cover rounded-xl bg-[#EAE8E3]"
@@ -544,7 +567,11 @@
                                 <div class="mt-4 flex items-center gap-4">
                                     <img
                                         src="{{ $ab['thumbnail'] }}"
-                                        alt="{{ $ab['short_title'] }}"
+                                        alt="Kemasan {{ $ab['short_title'] }} ({{ $ab['kode'] }})"
+                                        width="128"
+                                        height="128"
+                                        loading="lazy"
+                                        decoding="async"
                                         referrerpolicy="no-referrer"
                                         onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22120%22 height=%22120%22 viewBox=%220 0 120 120%22%3E%3Crect width=%22120%22 height=%22120%22 fill=%22%23EAE8E3%22/%3E%3Ctext x=%2250%25%22 y=%2252%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22 font-size=%2214%22 fill=%22%23111111%22%3EANOM%3C/text%3E%3C/svg%3E';"
                                         class="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#E5E5E3] bg-[#EAE8E3]"
@@ -681,18 +708,18 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
                 <div class="sm:col-span-2 lg:col-span-4">
-                    <h4 class="text-sm font-extrabold uppercase tracking-wider text-white">
+                    <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">
                         KOPI ANOM
-                    </h4>
+                    </h2>
                     <p class="mt-3 text-xs text-[#8C857E] leading-relaxed max-w-xs">
                         Kopi satu desa dari lereng Malang. Dipetik merah, dijemur di atas para-para bersih, dan disangrai segar per batch kecil.
                     </p>
                 </div>
 
                 <div class="lg:col-span-3">
-                    <h4 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
+                    <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
                         Halaman Utama
-                    </h4>
+                    </h2>
                     <ul class="mt-3.5 space-y-2.5 text-xs text-[#C8C2BA]">
                         <li>
                             <a href="{{ url('/') }}" class="hover:text-white transition-colors">
@@ -713,9 +740,9 @@
                 </div>
 
                 <div class="lg:col-span-2">
-                    <h4 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
+                    <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
                         Pintasan Cepat
-                    </h4>
+                    </h2>
                     <ul class="mt-3.5 space-y-2.5 text-xs text-[#C8C2BA]">
                         <li>
                             <a href="{{ url('/#katalog') }}" class="hover:text-white transition-colors">
@@ -731,9 +758,9 @@
                 </div>
 
                 <div class="sm:col-span-2 lg:col-span-3">
-                    <h4 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
+                    <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
                         ASAL &amp; KONTAK
-                    </h4>
+                    </h2>
                     <ul class="mt-3.5 space-y-2.5 text-xs text-[#C8C2BA]">
                         <li>Kebun &amp; Roastery: Kabupaten Malang, Jawa Timur</li>
                         <li>Setiap kemasan dilengkapi QR Code pelacak batch.</li>
@@ -1283,9 +1310,13 @@
                 searchInput.value = normalized;
 
                 if (updateUrl && window.history && window.history.replaceState) {
-                    const url = new URL(window.location.href);
-                    url.searchParams.set('kode', normalized);
-                    window.history.replaceState({}, '', url.toString());
+                    const slugPath = `/batch/${encodeURIComponent(normalized.toLowerCase())}`;
+                    window.history.replaceState({}, '', slugPath);
+                    document.title = `${batch.title} (${normalized}) — Paspor Batch | Kopi Anom`;
+                    const canonicalEl = document.getElementById('canonical-link');
+                    if (canonicalEl) {
+                        canonicalEl.setAttribute('href', `${window.location.origin}${slugPath}`);
+                    }
                 }
 
                 quickButtons.forEach((btn) => {
@@ -1303,7 +1334,7 @@
 
                 const thumbEl = document.getElementById('passport-thumbnail');
                 thumbEl.src = batch.thumbnail;
-                thumbEl.alt = batch.title;
+                thumbEl.alt = `Foto kemasan ${batch.title} (${normalized})`;
 
                 const sealEl = document.getElementById('passport-verified-seal');
                 sealEl.className = `absolute bottom-3 right-3 w-11 h-11 rounded-full ${batch.is_archived ? 'bg-[#525250]' : 'bg-[#16A34A]'} text-white flex flex-col items-center justify-center shadow-md border-2 border-white`;
@@ -1358,6 +1389,10 @@
                                     <img
                                         src="${escapeHtml(stage.image)}"
                                         alt="${escapeHtml(stage.image_alt)}"
+                                        width="384"
+                                        height="256"
+                                        loading="lazy"
+                                        decoding="async"
                                         referrerpolicy="no-referrer"
                                         onerror="this.onerror=null;this.src='${fallbackSvg}';"
                                         class="w-full sm:w-48 h-32 object-cover rounded-xl bg-[#EAE8E3]"

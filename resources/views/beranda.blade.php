@@ -3,22 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kopi Anom — Dari Kebun Desa. Langsung ke Cangkirmu.</title>
+    <title>Kopi Anom — Kopi Petik Merah Lereng Malang &amp; Lacak Batch QR</title>
+    <meta name="description" content="Kopi Anom menghadirkan kopi petik ceri merah 100% dari lereng Malang dengan sangrai micro-batch segar, racikan custom blend, dan pelacakan QR tiap kemasan.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="{{ route('beranda') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="Kopi Anom">
+    <meta property="og:title" content="Kopi Anom — Kopi Petik Merah Lereng Malang &amp; Lacak Batch QR">
+    <meta property="og:description" content="Kopi satu desa lereng Malang dengan sangrai micro-batch segar, racikan custom blend, dan transparansi kode QR tiap kemasan.">
+    <meta property="og:url" content="{{ route('beranda') }}">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&amp;fit=crop&amp;w=1200&amp;q=85">
+    <script type="application/ld+json">
+        {
+            "@@context": "https://schema.org",
+            "@@type": "Organization",
+            "name": "Kopi Anom",
+            "url": {{ Js::from(route('beranda')) }},
+            "description": "Kopi petik ceri merah 100% lereng Malang dengan sangrai micro-batch dan pelacakan QR."
+        }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
-                },
-            },
-        };
-    </script>
+    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+        @vite(['resources/css/app.css'])
+    @else
+        <script src="https://cdn.tailwindcss.com"></script>
+    @endif
     <style>
         body {
             background-color: #FBF9F5;
@@ -323,6 +335,10 @@
                             <img
                                 src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=85"
                                 alt="Biji kopi sangrai segar Kopi Anom dengan latar pegunungan Malang"
+                                width="1200"
+                                height="900"
+                                fetchpriority="high"
+                                decoding="async"
                                 referrerpolicy="no-referrer"
                                 onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22600%22 viewBox=%220 0 800 600%22%3E%3Crect width=%22800%22 height=%22600%22 fill=%22%23E8E2D8%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22 font-size=%2228%22 fill=%22%23181512%22%3EKOPI ANOM - LERENG MALANG%3C/text%3E%3C/svg%3E';"
                                 class="w-full h-full object-cover"
@@ -358,6 +374,9 @@
                                     <img
                                         src="{{ $stage['image'] }}"
                                         alt="{{ $stage['image_alt'] }}"
+                                        width="800"
+                                        height="500"
+                                        decoding="async"
                                         referrerpolicy="no-referrer"
                                         loading="lazy"
                                         onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22800%22 height=%22500%22 viewBox=%220 0 800 500%22%3E%3Crect width=%22800%22 height=%22500%22 fill=%22%23E8E2D8%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22 font-size=%2222%22 fill=%22%23181512%22%3EKOPI ANOM TAHAP {{ $stage['number'] }}%3C/text%3E%3C/svg%3E';"
@@ -365,7 +384,7 @@
                                         data-reveal-photo
                                     >
                                     @if ($stage['has_qr'])
-                                        <a href="{{ url('/batch?kode=ANOM-04-ARG') }}" class="absolute bottom-4 right-4 bg-white rounded-xl p-2.5 shadow-lg border border-[#E5DFD5] flex flex-col items-center hover:scale-105 transition-transform">
+                                        <a href="{{ route('batch.show', ['slug' => 'anom-04-arg']) }}" class="absolute bottom-4 right-4 bg-white rounded-xl p-2.5 shadow-lg border border-[#E5DFD5] flex flex-col items-center hover:scale-105 transition-transform">
                                             <svg class="w-11 h-11 text-[#181512]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                                 <path d="M3 3h7v7H3V3zm2 2v3h3V5H5zm9-2h7v7h-7V3zm2 2v3h3V5h-3zM3 14h7v7H3v-7zm2 2v3h3v-3H5zm10-2h2v2h-2v-2zm-3 0h2v3h-2v-3zm5 2h4v2h-4v-2zm-5 3h3v2h-3v-2zm4 0h2v2h-2v-2zm3-5h2v2h-2v-2zm0 5h2v2h-2v-2z"/>
                                             </svg>
@@ -442,7 +461,10 @@
 
                                         <img
                                             src="{{ $product['image'] }}"
-                                            alt="{{ $product['name'] }}"
+                                            alt="Kemasan kopi {{ $product['name'] }} — Kopi Anom"
+                                            width="240"
+                                            height="240"
+                                            decoding="async"
                                             referrerpolicy="no-referrer"
                                             loading="lazy"
                                             onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%22240%22 viewBox=%220 0 240 240%22%3E%3Crect width=%22240%22 height=%22240%22 fill=%22%23F1F0EC%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22 font-size=%2216%22 fill=%22%23141413%22%3EKOPI ANOM%3C/text%3E%3C/svg%3E';"
@@ -768,6 +790,9 @@
                                 <img
                                     src="{{ $ritual['image'] }}"
                                     alt="{{ $ritual['image_alt'] }}"
+                                    width="600"
+                                    height="375"
+                                    decoding="async"
                                     referrerpolicy="no-referrer"
                                     loading="lazy"
                                     onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%22380%22 viewBox=%220 0 600 380%22%3E%3Crect width=%22600%22 height=%22380%22 fill=%22%23EFEBE3%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22 font-size=%2218%22 fill=%22%23181512%22%3EPANDUAN SEDUH KOPI ANOM%3C/text%3E%3C/svg%3E';"
@@ -830,18 +855,18 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
                 <div class="sm:col-span-2 lg:col-span-4">
-                    <h4 class="text-sm font-extrabold uppercase tracking-wider text-white">
+                    <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">
                         KOPI ANOM
-                    </h4>
+                    </h2>
                     <p class="mt-3 text-xs text-[#8C857E] leading-relaxed max-w-xs">
                         Kopi satu desa dari lereng Malang. Dipetik merah, dijemur di atas para-para bersih, dan disangrai segar per batch kecil.
                     </p>
                 </div>
 
                 <div class="lg:col-span-3">
-                    <h4 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
+                    <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
                         Halaman Utama
-                    </h4>
+                    </h2>
                     <ul class="mt-3.5 space-y-2.5 text-xs text-[#C8C2BA]">
                         <li>
                             <a href="{{ url('/') }}" class="hover:text-white transition-colors">
@@ -862,9 +887,9 @@
                 </div>
 
                 <div class="lg:col-span-2">
-                    <h4 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
+                    <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
                         Pintasan Cepat
-                    </h4>
+                    </h2>
                     <ul class="mt-3.5 space-y-2.5 text-xs text-[#C8C2BA]">
                         <li>
                             <a href="{{ url('/#katalog') }}" class="hover:text-white transition-colors">
@@ -880,9 +905,9 @@
                 </div>
 
                 <div class="sm:col-span-2 lg:col-span-3">
-                    <h4 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
+                    <h2 class="text-[11px] font-bold uppercase tracking-widest text-[#8C857E]">
                         ASAL &amp; KONTAK
-                    </h4>
+                    </h2>
                     <ul class="mt-3.5 space-y-2.5 text-xs text-[#C8C2BA]">
                         <li>Kebun &amp; Roastery: Kabupaten Malang, Jawa Timur</li>
                         <li>Setiap kemasan dilengkapi QR Code pelacak batch.</li>
