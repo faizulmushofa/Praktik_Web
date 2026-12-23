@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\View\View;
+use Illuminate\Http\Response;
 
 class SwaggerController extends Controller
 {
-    public function index(): View
+    /**
+     * Serve the Swagger UI page (same SPA shell as /swagger).
+     */
+    public function index(): Response
     {
-        return view('swagger');
+        return app(SpaShellController::class)->swagger();
     }
 }

@@ -5,30 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class PanelController extends Controller
 {
-    /**
-     * Display the product file-upload form and current catalog items.
-     */
-    public function index(): View
-    {
-        $products = Product::latest('id')->get();
-
-        return view('panel.products', [
-            'products' => $products,
-        ]);
-    }
-
-    /**
-     * Display the interactive Fetch API + JWT + CORS CRUD frontend client (Week 13).
-     */
-    public function apiClient(): View
-    {
-        return view('panel.api-client');
-    }
-
     /**
      * Validate and store a new product along with its uploaded image on the public disk.
      */
@@ -57,7 +36,7 @@ class PanelController extends Controller
         ]);
 
         return redirect()
-            ->route('panel.products.index')
+            ->route('spa.panel.products')
             ->with('status', "Produk \"{$product->name}\" berhasil diunggah! Path database: {$path}");
     }
 
@@ -86,7 +65,7 @@ class PanelController extends Controller
         $product->update($validated);
 
         return redirect()
-            ->route('panel.products.index')
+            ->route('spa.panel.products')
             ->with('status', "Produk \"{$product->name}\" berhasil diperbarui.");
     }
 
@@ -101,7 +80,7 @@ class PanelController extends Controller
         $product->delete();
 
         return redirect()
-            ->route('panel.products.index')
+            ->route('spa.panel.products')
             ->with('status', "Produk \"{$name}\" berhasil dihapus.");
     }
 }

@@ -60,6 +60,11 @@ class Product extends Model
             return asset($normalized);
         }
 
+        // Seed data already carries the public storage prefix (e.g. /storage/kopi-anom/products/...).
+        if (str_starts_with($normalized, 'storage/')) {
+            return asset($normalized);
+        }
+
         return asset('storage/'.$normalized);
     }
 
@@ -70,7 +75,15 @@ class Product extends Model
     {
         $image = ltrim(trim((string) $this->image), '/');
 
-        return str_starts_with($image, 'products/') && ! str_contains($image, '..');
+        if (str_contains($image, '..')) {
+            return false;
+        }
+
+        if (str_starts_with($image, 'products/')) {
+            return true;
+        }
+
+        return str_starts_with($image, 'storage/');
     }
 
     /**

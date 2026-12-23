@@ -225,7 +225,12 @@ test('restricts swagger documentation page to admin users and serves valid opena
     $this->actingAs($admin)
         ->get('/swagger')
         ->assertOk()
-        ->assertSee('swagger-ui', false);
+        ->assertSee('id="app"', false)
+        ->assertSee('page: "swagger"', false);
+
+    // Swagger UI mounts client-side; the SPA view loads the bundle from the CDN.
+    $view = (string) file_get_contents(base_path('frontend/src/views/SwaggerView.vue'));
+    expect($view)->toContain('swagger-ui');
 
     $this->actingAs($admin)
         ->get('/api/documentation')

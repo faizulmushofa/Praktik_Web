@@ -34,8 +34,8 @@ beforeEach(function () {
 test('renders product file upload management page', function () {
     $this->get('/panel/products')
         ->assertOk()
-        ->assertSee('enctype="multipart/form-data"', false)
-        ->assertSee('Upload Foto &amp; Simpan Produk', false);
+        ->assertSee('id="app"', false)
+        ->assertSee('window.__SPA_BOOTSTRAP__', false);
 });
 
 test('uploads valid image, stores path in database, and displays image on beranda and panel', function () {
@@ -50,7 +50,7 @@ test('uploads valid image, stores path in database, and displays image on berand
         'image' => $file,
     ]);
 
-    $response->assertRedirect(route('panel.products.index'));
+    $response->assertRedirect(route('spa.panel.products'));
 
     $product = Product::where('name', 'Arabica Arjuno Natural')->firstOrFail();
 
@@ -61,13 +61,19 @@ test('uploads valid image, stores path in database, and displays image on berand
 
     $this->get('/panel/products')
         ->assertOk()
-        ->assertSee('Arabica Arjuno Natural')
-        ->assertSee($expectedUrl, false);
+        ->assertSee('id="app"', false);
+
+    // The SPA renders the catalog from the API payload; the uploaded image URL
+    // must be exposed there (image_url accessor) so the panel + beranda can show it.
+    $this->getJson('/api/products')
+        ->assertOk()
+        ->assertJsonFragment(['name' => 'Arabica Arjuno Natural', 'image' => $product->image]);
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('Arabica Arjuno Natural')
-        ->assertSee($expectedUrl, false);
+        ->assertSee('Arabica Arjuno Natural');
+
+    expect($product->getImageUrl())->toBe($expectedUrl);
 });
 
 test('rejects product upload when image file is missing', function () {
@@ -125,7 +131,7 @@ test('replaces old file on update and deletes stored file when product is delete
         'name' => 'Robusta Dampit',
         'price' => 68000,
         'image' => $initialFile,
-    ])->assertRedirect(route('panel.products.index'));
+    ])->assertRedirect(route('spa.panel.products'));
 
     $product = Product::firstOrFail();
     $oldPath = (string) $product->image;
@@ -135,7 +141,7 @@ test('replaces old file on update and deletes stored file when product is delete
 
     $this->put("/panel/products/{$product->id}", [
         'image' => $replacementFile,
-    ])->assertRedirect(route('panel.products.index'));
+    ])->assertRedirect(route('spa.panel.products'));
 
     $product->refresh();
     $newPath = (string) $product->image;
@@ -145,7 +151,7 @@ test('replaces old file on update and deletes stored file when product is delete
     Storage::disk('public')->assertExists($newPath);
 
     $this->delete("/panel/products/{$product->id}")
-        ->assertRedirect(route('panel.products.index'));
+        ->assertRedirect(route('spa.panel.products'));
 
     Storage::disk('public')->assertMissing($newPath);
     $this->assertDatabaseMissing('products', ['id' => $product->id]);
@@ -219,7 +225,7 @@ test('allows panel product upload using valid admin jwt_token without web sessio
         'image' => makeFakePngUpload('jwt-form.png', 50),
     ]);
 
-    $response->assertRedirect(route('panel.products.index'));
+    $response->assertRedirect(route('spa.panel.products'));
 
     $product = Product::where('name', 'Arabica Via JWT Form')->firstOrFail();
     expect($product->image)->toStartWith('products/');

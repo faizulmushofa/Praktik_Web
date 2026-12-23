@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BatchApiController;
+use App\Http\Controllers\Api\PageApiController;
 use App\Http\Controllers\Api\ShippingController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
@@ -11,6 +12,13 @@ Route::middleware('throttle:auth')->group(function (): void {
     Route::post('login', [AuthController::class, 'login'])->name('api.login');
     Route::post('register', [AuthController::class, 'register'])->name('api.register');
 });
+
+// Frontend page payloads (consumed by the Vue SPA).
+Route::get('pages/home', [PageApiController::class, 'home'])->name('api.pages.home');
+Route::get('pages/batches', [PageApiController::class, 'batches'])->name('api.pages.batches');
+Route::get('pages/batches/{slug}', [PageApiController::class, 'batch'])
+    ->where('slug', '[A-Za-z0-9\-]+')
+    ->name('api.pages.batches.show');
 
 Route::apiResource('products', ProductController::class)->only(['index', 'show']);
 Route::apiResource('batches', BatchApiController::class)->parameters(['batches' => 'kode'])->only(['index', 'show']);

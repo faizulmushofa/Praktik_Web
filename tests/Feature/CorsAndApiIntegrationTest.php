@@ -32,9 +32,15 @@ test('renders interactive week 13 fetch api client page for admin only', functio
     $this->actingAs($admin)
         ->get('/panel/api-client')
         ->assertOk()
-        ->assertSee('Frontend REST API Integration')
-        ->assertSee('FormData', false)
-        ->assertSee('/api/products', false);
+        ->assertSee('id="app"', false)
+        ->assertSee('page: "apiClient"', false);
+
+    // The interactive client itself is rendered client-side by the SPA view.
+    $view = (string) file_get_contents(base_path('frontend/src/views/ApiClientView.vue'));
+    expect($view)
+        ->toContain('Frontend REST API Integration')
+        ->toContain('FormData')
+        ->toContain('/api/products');
 });
 
 test('allows cors preflight options request from configured frontend origin localhost 3000', function () {

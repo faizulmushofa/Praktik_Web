@@ -14,7 +14,7 @@ beforeEach(function () {
     ]);
 });
 
-test('beranda has seo metadata, canonical link, semantic landmarks, and optimized image attributes', function () {
+test('beranda shell has seo metadata, canonical link, semantic landmarks, and crawler fallback content', function () {
     $response = $this->get('/');
     $response->assertOk();
 
@@ -25,13 +25,8 @@ test('beranda has seo metadata, canonical link, semantic landmarks, and optimize
         ->toContain('<link rel="canonical" href="http://localhost:8000">')
         ->toContain('property="og:title"')
         ->toContain('application/ld+json')
-        ->toContain('fetchpriority="high"')
-        ->toContain('loading="lazy"')
-        ->toContain('width="1200"')
-        ->toContain('/batch/anom-04-arg')
-        ->not->toContain('/batch?kode=ANOM-04-ARG')
-        ->not->toContain('Upload Produk')
-        ->not->toContain('API Client')
+        ->toContain('id="spa-fallback"')
+        ->toContain('Robusta Lokal')
         ->and(substr_count($html, '<h1'))->toBe(1)
         ->and($html)->not->toContain('<h4');
 });
@@ -39,13 +34,13 @@ test('beranda has seo metadata, canonical link, semantic landmarks, and optimize
 test('batch landing and slug pages render distinct titles, descriptions, and canonical urls and return 404 for unknown slug', function () {
     $this->get('/batch')
         ->assertOk()
-        ->assertSee('<link rel="canonical" id="canonical-link" href="http://localhost:8000/batch">', false)
+        ->assertSee('<link rel="canonical" href="http://localhost:8000/batch">', false)
         ->assertSee('<title>Sistem Lacak Batch &amp; Paspor Kopi — Kopi Anom</title>', false);
 
     $slugResponse = $this->get('/batch/anom-04-rbs');
     $slugResponse->assertOk()
         ->assertSee('ANOM-04-RBS')
-        ->assertSee('<link rel="canonical" id="canonical-link" href="http://localhost:8000/batch/anom-04-rbs">', false);
+        ->assertSee('<link rel="canonical" href="http://localhost:8000/batch/anom-04-rbs">', false);
 
     $this->get('/batch/kode-tidak-ada')
         ->assertNotFound();

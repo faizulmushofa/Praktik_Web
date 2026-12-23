@@ -18,12 +18,12 @@ class SeoController extends Controller
     {
         $urls = [
             [
-                'loc' => route('beranda'),
+                'loc' => route('spa.home'),
                 'changefreq' => 'weekly',
                 'priority' => '1.0',
             ],
             [
-                'loc' => route('batch.lacak'),
+                'loc' => route('spa.batch.index'),
                 'changefreq' => 'weekly',
                 'priority' => '0.9',
             ],
@@ -36,7 +36,7 @@ class SeoController extends Controller
             }
 
             $urls[] = [
-                'loc' => route('batch.show', ['slug' => strtolower($kode)]),
+                'loc' => route('spa.batch.show', ['slug' => strtolower($kode)]),
                 'changefreq' => 'weekly',
                 'priority' => ! empty($batch['is_active']) ? '0.8' : '0.5',
             ];
@@ -60,6 +60,30 @@ class SeoController extends Controller
 
         return response(implode("\n", $lines)."\n", 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * Serve robots.txt tailored for the SPA frontend.
+     */
+    public function robots(): Response
+    {
+        $sitemap = route('spa.sitemap');
+
+        $lines = [
+            'User-agent: *',
+            'Allow: /',
+            'Disallow: /api/',
+            'Disallow: /panel/',
+            'Disallow: /swagger',
+            'Disallow: /login',
+            'Disallow: /register',
+            '',
+            "Sitemap: {$sitemap}",
+        ];
+
+        return response(implode("\n", $lines)."\n", 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
         ]);
     }
 }
