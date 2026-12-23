@@ -28,7 +28,7 @@ function makeFakePngUpload(string $filename = 'kopi.png', int $sizeInKb = 10): U
 
 beforeEach(function () {
     Storage::fake('public');
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->admin()->create());
 });
 
 test('renders product file upload management page', function () {
@@ -152,8 +152,8 @@ test('replaces old file on update and deletes stored file when product is delete
 });
 
 test('supports multipart image upload via jwt-protected api products endpoint', function () {
-    $user = User::factory()->create();
-    $token = app(JwtService::class)->generateToken($user);
+    $admin = User::factory()->admin()->create();
+    $token = app(JwtService::class)->generateToken($admin);
     $image = makeFakePngUpload('semeru-api.png', 200);
 
     $response = $this->withToken($token)->post('/api/products', [
@@ -171,7 +171,7 @@ test('supports multipart image upload via jwt-protected api products endpoint', 
     Storage::disk('public')->assertExists($storedPath);
 });
 
-test('redirects unauthenticated guest to login when modifying products via panel', function () {
+test('redirects unauthenticated guest to login and forbids regular pelanggan user on panel routes', function () {
     Auth::forgetGuards();
 
     $product = Product::create([
@@ -179,7 +179,7 @@ test('redirects unauthenticated guest to login when modifying products via panel
         'price' => 85000,
     ]);
 
-    $this->get('/panel/products')->assertOk();
+    $this->get('/panel/products')->assertRedirect(route('login'));
 
     $this->post('/panel/products', [
         'name' => 'Percobaan Tanpa Login',
@@ -194,15 +194,23 @@ test('redirects unauthenticated guest to login when modifying products via panel
     $this->delete("/panel/products/{$product->id}")
         ->assertRedirect(route('login'));
 
+    $regularUser = User::factory()->create();
+    $this->actingAs($regularUser)->get('/panel/products')->assertForbidden();
+    $this->actingAs($regularUser)->post('/panel/products', [
+        'name' => 'Percobaan User Biasa',
+        'price' => 70000,
+        'image' => makeFakePngUpload('user.png', 20),
+    ])->assertForbidden();
+
     $this->assertDatabaseHas('products', ['id' => $product->id, 'name' => 'Arabica Terproteksi']);
     $this->assertDatabaseMissing('products', ['name' => 'Percobaan Tanpa Login']);
 });
 
-test('allows panel product upload using valid jwt_token without web session', function () {
+test('allows panel product upload using valid admin jwt_token without web session', function () {
     Auth::forgetGuards();
 
-    $user = User::factory()->create();
-    $token = app(JwtService::class)->generateToken($user);
+    $admin = User::factory()->admin()->create();
+    $token = app(JwtService::class)->generateToken($admin);
 
     $response = $this->post('/panel/products', [
         'jwt_token' => $token,

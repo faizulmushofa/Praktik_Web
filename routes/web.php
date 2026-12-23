@@ -18,13 +18,13 @@ Route::get('/legacy-products', [LegacyProductController::class, 'index'])->name(
 Route::get('/login', [AuthPageController::class, 'login'])->name('login');
 Route::get('/register', [AuthPageController::class, 'register'])->name('register');
 
-Route::get('/panel/products', [PanelController::class, 'index'])->name('panel.products.index');
 Route::middleware('panel.auth')->group(function (): void {
+    Route::get('/panel/products', [PanelController::class, 'index'])->name('panel.products.index');
     Route::post('/panel/products', [PanelController::class, 'store'])->name('panel.products.store');
     Route::put('/panel/products/{product}', [PanelController::class, 'update'])->name('panel.products.update');
     Route::delete('/panel/products/{product}', [PanelController::class, 'destroy'])->name('panel.products.destroy');
-});
-Route::get('/panel/api-client', [PanelController::class, 'apiClient'])->name('panel.api-client');
+    Route::get('/panel/api-client', [PanelController::class, 'apiClient'])->name('panel.api-client');
 
-Route::get('/swagger', [SwaggerController::class, 'index'])->name('swagger');
-Route::get('/api/documentation', [SwaggerController::class, 'index'])->name('swagger.docs');
+    Route::get('/swagger', [SwaggerController::class, 'index'])->name('swagger');
+    Route::get('/api/documentation', [SwaggerController::class, 'index'])->name('swagger.docs');
+});

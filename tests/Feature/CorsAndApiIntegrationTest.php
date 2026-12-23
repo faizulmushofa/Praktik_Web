@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Product;
+use App\Models\User;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -21,8 +22,15 @@ function makeValidPngForCorsTest(string $filename = 'kawi.png', int $sizeInKb = 
     );
 }
 
-test('renders interactive week 13 fetch api client page', function () {
-    $this->get('/panel/api-client')
+test('renders interactive week 13 fetch api client page for admin only', function () {
+    $this->get('/panel/api-client')->assertRedirect(route('login'));
+
+    $regularUser = User::factory()->create();
+    $this->actingAs($regularUser)->get('/panel/api-client')->assertForbidden();
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin)
+        ->get('/panel/api-client')
         ->assertOk()
         ->assertSee('Frontend REST API Integration')
         ->assertSee('FormData', false)
@@ -61,7 +69,7 @@ test('completes full cross-origin jwt login, get, create, update, and delete int
     ];
 
     $loginResponse = $this->withHeaders($originHeaders)->postJson('/api/login', [
-        'email' => 'user@example.com',
+        'email' => 'admin@kopianom.id',
         'password' => 'password',
     ]);
 

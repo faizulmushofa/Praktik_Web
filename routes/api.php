@@ -11,11 +11,16 @@ Route::middleware('throttle:auth')->group(function (): void {
     Route::post('register', [AuthController::class, 'register'])->name('api.register');
 });
 
+Route::apiResource('products', ProductController::class)->only(['index', 'show']);
+Route::apiResource('batches', BatchApiController::class)->parameters(['batches' => 'kode'])->only(['index', 'show']);
 Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
 
 Route::middleware('jwt.auth')->group(function (): void {
     Route::get('me', [AuthController::class, 'me'])->name('api.me');
-    Route::apiResource('products', ProductController::class);
-    Route::apiResource('batches', BatchApiController::class)->parameters(['batches' => 'kode']);
+});
+
+Route::middleware(['jwt.auth', 'jwt.admin'])->group(function (): void {
+    Route::apiResource('products', ProductController::class)->only(['store', 'update', 'destroy']);
+    Route::apiResource('batches', BatchApiController::class)->parameters(['batches' => 'kode'])->only(['store', 'update', 'destroy']);
     Route::apiResource('orders', OrderController::class)->only(['index', 'show']);
 });

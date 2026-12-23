@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Database\Seeders\BatchSeeder;
 use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -29,6 +30,8 @@ test('beranda has seo metadata, canonical link, semantic landmarks, and optimize
         ->toContain('width="1200"')
         ->toContain('/batch/anom-04-arg')
         ->not->toContain('/batch?kode=ANOM-04-ARG')
+        ->not->toContain('Upload Produk')
+        ->not->toContain('API Client')
         ->and(substr_count($html, '<h1'))->toBe(1)
         ->and($html)->not->toContain('<h4');
 });
@@ -84,7 +87,8 @@ test('robots txt configures crawler rules and references sitemap xml', function 
 });
 
 test('utility and auth pages declare noindex nofollow robots directive', function (string $uri) {
-    $this->get($uri)
+    $this->actingAs(User::factory()->admin()->create())
+        ->get($uri)
         ->assertOk()
         ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
 })->with([

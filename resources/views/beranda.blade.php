@@ -222,6 +222,13 @@
                 >
                     <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                     <span id="nav-auth-name" class="max-w-[120px] truncate font-bold">Akun</span>
+                    <a
+                        id="nav-admin-link"
+                        href="{{ route('panel.products.index') }}"
+                        class="hidden px-2.5 py-1 rounded-full bg-[#141413] text-white hover:bg-[#2B2B29] text-[11px] font-bold transition"
+                    >
+                        Panel Admin
+                    </a>
                     <button
                         type="button"
                         id="nav-auth-logout"
@@ -271,13 +278,22 @@
                 class="hidden items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs bg-white border border-[#E5E5E3]"
             >
                 <span id="mobile-auth-name" class="font-bold text-[#111111] truncate">Akun</span>
-                <button
-                    type="button"
-                    id="mobile-auth-logout"
-                    class="px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-bold text-[11px] cursor-pointer"
-                >
-                    Keluar
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <a
+                        id="mobile-admin-link"
+                        href="{{ route('panel.products.index') }}"
+                        class="hidden px-2.5 py-1 rounded-md bg-[#141413] text-white font-bold text-[11px]"
+                    >
+                        Panel Admin
+                    </a>
+                    <button
+                        type="button"
+                        id="mobile-auth-logout"
+                        class="px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-bold text-[11px] cursor-pointer"
+                    >
+                        Keluar
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -879,8 +895,8 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url('/panel/products') }}" class="hover:text-white transition-colors">
-                                Upload Produk
+                            <a href="{{ route('login') }}" class="hover:text-white transition-colors">
+                                Masuk Akun
                             </a>
                         </li>
                     </ul>
@@ -1554,14 +1570,17 @@
                 }
 
                 const isLoggedIn = Boolean(token);
+                const isAdmin = isLoggedIn && user?.role === 'admin';
                 const displayName = user?.name || user?.email || 'Akun Aktif';
 
                 const navLogin = document.getElementById('nav-auth-login');
                 const navUser = document.getElementById('nav-auth-user');
                 const navName = document.getElementById('nav-auth-name');
+                const navAdminLink = document.getElementById('nav-admin-link');
                 const mobileLogin = document.getElementById('mobile-auth-login');
                 const mobileUser = document.getElementById('mobile-auth-user');
                 const mobileName = document.getElementById('mobile-auth-name');
+                const mobileAdminLink = document.getElementById('mobile-admin-link');
 
                 if (navLogin) {
                     navLogin.classList.toggle('sm:inline-flex', !isLoggedIn);
@@ -1571,6 +1590,9 @@
                 }
                 if (navName) {
                     navName.textContent = displayName;
+                }
+                if (navAdminLink) {
+                    navAdminLink.classList.toggle('hidden', !isAdmin);
                 }
 
                 if (mobileLogin) {
@@ -1583,6 +1605,18 @@
                 }
                 if (mobileName) {
                     mobileName.textContent = displayName;
+                }
+                if (mobileAdminLink) {
+                    mobileAdminLink.classList.toggle('hidden', !isAdmin);
+                }
+
+                if (isLoggedIn && user) {
+                    if (inputName && !inputName.value.trim() && user.name) {
+                        inputName.value = user.name;
+                    }
+                    if (inputPhone && !inputPhone.value.trim() && user.phone) {
+                        inputPhone.value = user.phone;
+                    }
                 }
             };
 

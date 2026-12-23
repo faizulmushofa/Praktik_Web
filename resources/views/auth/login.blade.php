@@ -240,10 +240,18 @@
                 localStorage.setItem('kopi_anom_token', data.access_token);
                 localStorage.setItem('kopi_anom_user', JSON.stringify(data.user));
                 document.cookie = `kopi_anom_token=${encodeURIComponent(data.access_token)}; path=/; max-age=${Number(data.expires_in || 3600)}; SameSite=Lax`;
-                showFeedback('Berhasil masuk sebagai ' + data.user.name + '. Mengalihkan ke beranda...', false);
+
+                const isAdmin = data.user?.role === 'admin';
+                const targetUrl = isAdmin ? '{{ route('panel.products.index') }}' : '{{ route('beranda') }}';
+                showFeedback(
+                    isAdmin
+                        ? 'Berhasil masuk sebagai Admin (' + data.user.name + '). Mengalihkan ke Panel Admin...'
+                        : 'Berhasil masuk sebagai ' + data.user.name + '. Mengalihkan ke beranda...',
+                    false,
+                );
 
                 setTimeout(() => {
-                    window.location.href = '{{ route('beranda') }}';
+                    window.location.href = targetUrl;
                 }, 700);
             } catch {
                 showFeedback('Tidak dapat terhubung ke server. Silakan coba lagi.');

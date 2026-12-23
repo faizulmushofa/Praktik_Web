@@ -71,7 +71,6 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:20'],
-            'role' => ['nullable', 'string', 'in:pelanggan,petani'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
@@ -79,7 +78,7 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
-            'role' => $validated['role'] ?? 'pelanggan',
+            'role' => 'pelanggan',
             'password' => $validated['password'],
         ]);
 

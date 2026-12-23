@@ -17,12 +17,12 @@
       "description": "Login, Register, dan profil user aktif"
     },
     {
-      "name": "2. Products (Protected JWT)",
-      "description": "CRUD katalog kopi (wajib Bearer JWT)"
+      "name": "2. Products",
+      "description": "Baca katalog publik (GET) & kelola produk khusus Admin JWT (POST/PUT/DELETE)"
     },
     {
-      "name": "3. Batches (Protected JWT)",
-      "description": "CRUD pelacakan micro-batch sangrai (wajib Bearer JWT)"
+      "name": "3. Batches",
+      "description": "Lacak batch publik (GET) & kelola batch khusus Admin JWT (POST/PUT/DELETE)"
     },
     {
       "name": "4. Orders",
@@ -52,7 +52,7 @@
                 "type": "object",
                 "required": ["email", "password"],
                 "properties": {
-                  "email": { "type": "string", "format": "email", "example": "user@example.com" },
+                  "email": { "type": "string", "format": "email", "example": "admin@kopianom.id" },
                   "password": { "type": "string", "example": "password" }
                 }
               }
@@ -81,7 +81,6 @@
                   "name": { "type": "string", "example": "Budi Santoso" },
                   "email": { "type": "string", "format": "email", "example": "budi@kopianom.id" },
                   "phone": { "type": "string", "example": "081234567890" },
-                  "role": { "type": "string", "enum": ["pelanggan", "petani"], "example": "pelanggan" },
                   "password": { "type": "string", "example": "password123" },
                   "password_confirmation": { "type": "string", "example": "password123" }
                 }
@@ -108,17 +107,15 @@
     },
     "/api/products": {
       "get": {
-        "tags": ["2. Products (Protected JWT)"],
-        "summary": "Task 02 & 03 — Ambil semua produk (Protected JWT)",
-        "security": [{ "bearerAuth": [] }],
+        "tags": ["2. Products"],
+        "summary": "Ambil semua produk katalog (Publik / Tanpa Token)",
         "responses": {
-          "200": { "description": "Daftar produk Kopi Anom" },
-          "401": { "description": "Unauthenticated. / Token is invalid." }
+          "200": { "description": "Daftar produk Kopi Anom" }
         }
       },
       "post": {
-        "tags": ["2. Products (Protected JWT)"],
-        "summary": "Tambah produk baru + Upload Foto (Protected JWT)",
+        "tags": ["2. Products"],
+        "summary": "Tambah produk baru + Upload Foto (Admin JWT)",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "required": true,
@@ -158,27 +155,26 @@
         "responses": {
           "201": { "description": "Produk berhasil dibuat" },
           "401": { "description": "Unauthenticated. / Token is invalid." },
+          "403": { "description": "Forbidden. Akses khusus admin." },
           "422": { "description": "Validasi gagal" }
         }
       }
     },
     "/api/products/{product}": {
       "get": {
-        "tags": ["2. Products (Protected JWT)"],
-        "summary": "Detail produk berdasarkan ID (Protected JWT)",
-        "security": [{ "bearerAuth": [] }],
+        "tags": ["2. Products"],
+        "summary": "Detail produk berdasarkan ID (Publik / Tanpa Token)",
         "parameters": [
           { "name": "product", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
         ],
         "responses": {
           "200": { "description": "Detail produk" },
-          "401": { "description": "Unauthenticated. / Token is invalid." },
           "404": { "description": "Produk tidak ditemukan" }
         }
       },
       "put": {
-        "tags": ["2. Products (Protected JWT)"],
-        "summary": "Update produk berdasarkan ID (Protected JWT)",
+        "tags": ["2. Products"],
+        "summary": "Update produk berdasarkan ID (Admin JWT)",
         "description": "Untuk mengganti file gambar lewat `multipart/form-data`, kirim sebagai `POST /api/products/{product}` dengan field `_method=PUT`.",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
@@ -217,35 +213,35 @@
         "responses": {
           "200": { "description": "Produk diperbarui" },
           "401": { "description": "Unauthenticated. / Token is invalid." },
+          "403": { "description": "Forbidden. Akses khusus admin." },
           "422": { "description": "Validasi gagal" }
         }
       },
       "delete": {
-        "tags": ["2. Products (Protected JWT)"],
-        "summary": "Hapus produk berdasarkan ID (Protected JWT)",
+        "tags": ["2. Products"],
+        "summary": "Hapus produk berdasarkan ID (Admin JWT)",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           { "name": "product", "in": "path", "required": true, "schema": { "type": "integer", "example": 1 } }
         ],
         "responses": {
           "204": { "description": "Produk dihapus" },
-          "401": { "description": "Unauthenticated. / Token is invalid." }
+          "401": { "description": "Unauthenticated. / Token is invalid." },
+          "403": { "description": "Forbidden. Akses khusus admin." }
         }
       }
     },
     "/api/batches": {
       "get": {
-        "tags": ["3. Batches (Protected JWT)"],
-        "summary": "Ambil semua micro-batch sangrai (Protected JWT)",
-        "security": [{ "bearerAuth": [] }],
+        "tags": ["3. Batches"],
+        "summary": "Ambil semua micro-batch sangrai (Publik / Tanpa Token)",
         "responses": {
-          "200": { "description": "Daftar batch" },
-          "401": { "description": "Unauthenticated. / Token is invalid." }
+          "200": { "description": "Daftar batch" }
         }
       },
       "post": {
-        "tags": ["3. Batches (Protected JWT)"],
-        "summary": "Buat batch sangrai baru (Protected JWT)",
+        "tags": ["3. Batches"],
+        "summary": "Buat batch sangrai baru (Admin JWT)",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "required": true,
@@ -292,27 +288,26 @@
         },
         "responses": {
           "201": { "description": "Batch berhasil dibuat" },
-          "401": { "description": "Unauthenticated. / Token is invalid." }
+          "401": { "description": "Unauthenticated. / Token is invalid." },
+          "403": { "description": "Forbidden. Akses khusus admin." }
         }
       }
     },
     "/api/batches/{kode}": {
       "get": {
-        "tags": ["3. Batches (Protected JWT)"],
-        "summary": "Detail batch berdasarkan kode QR (Protected JWT)",
-        "security": [{ "bearerAuth": [] }],
+        "tags": ["3. Batches"],
+        "summary": "Detail batch berdasarkan kode QR (Publik / Tanpa Token)",
         "parameters": [
           { "name": "kode", "in": "path", "required": true, "schema": { "type": "string", "example": "ANOM-04-ARG" } }
         ],
         "responses": {
           "200": { "description": "Detail batch" },
-          "401": { "description": "Unauthenticated. / Token is invalid." },
           "404": { "description": "Batch tidak ditemukan" }
         }
       },
       "put": {
-        "tags": ["3. Batches (Protected JWT)"],
-        "summary": "Update stok/data batch berdasarkan kode (Protected JWT)",
+        "tags": ["3. Batches"],
+        "summary": "Update stok/data batch berdasarkan kode (Admin JWT)",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           { "name": "kode", "in": "path", "required": true, "schema": { "type": "string", "example": "ANOM-04-ARG" } }
@@ -332,30 +327,33 @@
         },
         "responses": {
           "200": { "description": "Batch diperbarui" },
-          "401": { "description": "Unauthenticated. / Token is invalid." }
+          "401": { "description": "Unauthenticated. / Token is invalid." },
+          "403": { "description": "Forbidden. Akses khusus admin." }
         }
       },
       "delete": {
-        "tags": ["3. Batches (Protected JWT)"],
-        "summary": "Hapus batch berdasarkan kode (Protected JWT)",
+        "tags": ["3. Batches"],
+        "summary": "Hapus batch berdasarkan kode (Admin JWT)",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           { "name": "kode", "in": "path", "required": true, "schema": { "type": "string", "example": "ANOM-09-SMR" } }
         ],
         "responses": {
           "200": { "description": "Batch dihapus" },
-          "401": { "description": "Unauthenticated. / Token is invalid." }
+          "401": { "description": "Unauthenticated. / Token is invalid." },
+          "403": { "description": "Forbidden. Akses khusus admin." }
         }
       }
     },
     "/api/orders": {
       "get": {
         "tags": ["4. Orders"],
-        "summary": "Daftar semua pesanan masuk (Protected JWT)",
+        "summary": "Daftar semua pesanan masuk (Admin JWT)",
         "security": [{ "bearerAuth": [] }],
         "responses": {
           "200": { "description": "Daftar pesanan" },
-          "401": { "description": "Unauthenticated. / Token is invalid." }
+          "401": { "description": "Unauthenticated. / Token is invalid." },
+          "403": { "description": "Forbidden. Akses khusus admin." }
         }
       },
       "post": {
@@ -411,6 +409,7 @@
         "responses": {
           "200": { "description": "Detail pesanan ditemukan" },
           "401": { "description": "Unauthenticated. / Token is invalid." },
+          "403": { "description": "Forbidden. Akses khusus admin." },
           "404": { "description": "Pesanan tidak ditemukan" }
         }
       }

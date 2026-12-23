@@ -138,20 +138,6 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold text-[#141413] mb-1.5">Peran Akun</label>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <label class="flex items-center gap-2 p-3 rounded-xl border border-[#D8D5CE] bg-[#FAF9F6] cursor-pointer has-[:checked]:border-[#141413] has-[:checked]:bg-white transition">
-                                <input type="radio" name="role" value="pelanggan" checked class="text-[#141413] focus:ring-0">
-                                <span class="text-xs font-bold text-[#141413]">Pelanggan</span>
-                            </label>
-                            <label class="flex items-center gap-2 p-3 rounded-xl border border-[#D8D5CE] bg-[#FAF9F6] cursor-pointer has-[:checked]:border-[#141413] has-[:checked]:bg-white transition">
-                                <input type="radio" name="role" value="petani" class="text-[#141413] focus:ring-0">
-                                <span class="text-xs font-bold text-[#141413]">Mitra Petani</span>
-                            </label>
-                        </div>
-                    </div>
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div>
                             <label for="reg-password" class="block text-xs font-bold text-[#141413] mb-1.5">Kata Sandi</label>
@@ -256,7 +242,6 @@
             const name = document.getElementById('reg-name').value.trim();
             const email = document.getElementById('reg-email').value.trim();
             const phone = document.getElementById('reg-phone').value.trim();
-            const role = document.querySelector('input[name="role"]:checked')?.value || 'pelanggan';
             const password = document.getElementById('reg-password').value;
             const confirm = document.getElementById('reg-password-confirm').value;
             const terms = document.getElementById('reg-terms').checked;
@@ -297,7 +282,6 @@
                         name,
                         email,
                         phone,
-                        role,
                         password,
                         password_confirmation: confirm,
                     }),

@@ -11,8 +11,8 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->seed(BatchSeeder::class);
 
-    $user = User::factory()->create();
-    $this->withToken(app(JwtService::class)->generateToken($user));
+    $admin = User::factory()->admin()->create();
+    $this->withToken(app(JwtService::class)->generateToken($admin));
 });
 
 test('can list all batches via api', function () {

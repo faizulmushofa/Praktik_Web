@@ -12,8 +12,8 @@ uses(RefreshDatabase::class);
 beforeEach(function () {
     $this->seed(ProductSeeder::class);
 
-    $user = User::factory()->create();
-    $this->withToken(app(JwtService::class)->generateToken($user));
+    $admin = User::factory()->admin()->create();
+    $this->withToken(app(JwtService::class)->generateToken($admin));
 });
 
 test('can list all products via api', function () {

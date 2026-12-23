@@ -20,6 +20,7 @@ test('can login with valid credentials and receive bearer jwt token', function (
     $response->assertOk()
         ->assertJsonPath('token_type', 'bearer')
         ->assertJsonPath('user.email', 'user@example.com')
+        ->assertJsonPath('user.role', 'pelanggan')
         ->assertJsonStructure([
             'access_token',
             'token_type',
@@ -63,12 +64,12 @@ test('validates required fields on login', function () {
         ->assertJsonValidationErrors(['email', 'password']);
 });
 
-test('can register a new account and receive jwt token', function () {
+test('registers new accounts strictly as regular pelanggan role even if admin role is injected', function () {
     $response = $this->postJson('/api/register', [
-        'name' => 'Sari Petani',
+        'name' => 'Sari Pelanggan',
         'email' => 'sari@kopianom.id',
         'phone' => '081355557777',
-        'role' => 'petani',
+        'role' => 'admin',
         'password' => 'kopimalang123',
         'password_confirmation' => 'kopimalang123',
     ]);
@@ -76,13 +77,24 @@ test('can register a new account and receive jwt token', function () {
     $response->assertCreated()
         ->assertJsonPath('token_type', 'bearer')
         ->assertJsonPath('user.email', 'sari@kopianom.id')
-        ->assertJsonPath('user.role', 'petani');
+        ->assertJsonPath('user.role', 'pelanggan');
 
     $this->assertDatabaseHas('users', [
         'email' => 'sari@kopianom.id',
         'phone' => '081355557777',
-        'role' => 'petani',
+        'role' => 'pelanggan',
     ]);
+});
+
+test('allows public read access to products and batches without jwt token', function () {
+    $this->seed([
+        ProductSeeder::class,
+        BatchSeeder::class,
+    ]);
+
+    $this->getJson('/api/products')->assertOk();
+    $this->getJson('/api/batches')->assertOk();
+    $this->getJson('/api/batches/ANOM-04-ARG')->assertOk();
 });
 
 test('rejects protected api requests without token', function (string $method, string $uri) {
@@ -91,16 +103,15 @@ test('rejects protected api requests without token', function (string $method, s
     $response->assertUnauthorized()
         ->assertJsonPath('message', 'Unauthenticated.');
 })->with([
-    'list products' => ['GET', '/api/products'],
     'create product' => ['POST', '/api/products'],
-    'list batches' => ['GET', '/api/batches'],
+    'create batch' => ['POST', '/api/batches'],
     'list orders' => ['GET', '/api/orders'],
     'current user profile' => ['GET', '/api/me'],
 ]);
 
 test('rejects protected api requests with invalid or tampered token', function (string $headerValue) {
     $response = $this->withHeader('Authorization', $headerValue)
-        ->getJson('/api/products');
+        ->getJson('/api/me');
 
     $response->assertUnauthorized()
         ->assertJsonPath('message', 'Token is invalid.');
@@ -119,12 +130,40 @@ test('rejects protected api requests when jwt token has expired', function () {
     $this->travel(2)->minutes();
 
     $this->withToken($token)
-        ->getJson('/api/products')
+        ->getJson('/api/me')
         ->assertUnauthorized()
         ->assertJsonPath('message', 'Token is invalid.');
 });
 
-test('allows full login to protected api flow with valid bearer token', function () {
+test('forbids regular pelanggan user from admin write endpoints and order listing', function () {
+    $regularUser = User::factory()->create();
+    $token = app(JwtService::class)->generateToken($regularUser);
+
+    $this->withToken($token)
+        ->getJson('/api/me')
+        ->assertOk()
+        ->assertJsonPath('user.role', 'pelanggan');
+
+    $this->withToken($token)
+        ->postJson('/api/products', [
+            'name' => 'Unauthorized Coffee',
+            'price' => 50000,
+        ])
+        ->assertForbidden()
+        ->assertJsonPath('message', 'Forbidden. Akses khusus admin.');
+
+    $this->withToken($token)
+        ->postJson('/api/batches', [
+            'kode' => 'ANOM-99-BLK',
+        ])
+        ->assertForbidden();
+
+    $this->withToken($token)
+        ->getJson('/api/orders')
+        ->assertForbidden();
+});
+
+test('allows full admin login to protected write and order api flow with valid bearer token', function () {
     $this->seed([
         UserSeeder::class,
         ProductSeeder::class,
@@ -132,24 +171,21 @@ test('allows full login to protected api flow with valid bearer token', function
     ]);
 
     $loginResponse = $this->postJson('/api/login', [
-        'email' => 'user@example.com',
+        'email' => 'admin@kopianom.id',
         'password' => 'password',
-    ])->assertOk();
+    ])->assertOk()
+        ->assertJsonPath('user.role', 'admin');
 
-    $token = $loginResponse->json('access_token');
-
-    $this->withToken($token)
-        ->getJson('/api/products')
-        ->assertOk();
+    $token = (string) $loginResponse->json('access_token');
 
     $this->withToken($token)
-        ->getJson('/api/batches')
+        ->getJson('/api/orders')
         ->assertOk();
 
     $this->withToken($token)
         ->getJson('/api/me')
         ->assertOk()
-        ->assertJsonPath('user.email', 'user@example.com');
+        ->assertJsonPath('user.email', 'admin@kopianom.id');
 });
 
 test('keeps storefront post orders open without jwt while protecting order listing', function () {
@@ -178,12 +214,21 @@ test('keeps storefront post orders open without jwt while protecting order listi
         ->assertJsonPath('message', 'Unauthenticated.');
 });
 
-test('serves swagger documentation page and valid openapi specification', function () {
-    $this->get('/swagger')
+test('restricts swagger documentation page to admin users and serves valid openapi specification', function () {
+    $this->get('/swagger')->assertRedirect(route('login'));
+
+    $regularUser = User::factory()->create();
+    $this->actingAs($regularUser)->get('/swagger')->assertForbidden();
+    $this->actingAs($regularUser)->get('/api/documentation')->assertForbidden();
+
+    $admin = User::factory()->admin()->create();
+    $this->actingAs($admin)
+        ->get('/swagger')
         ->assertOk()
         ->assertSee('swagger-ui', false);
 
-    $this->get('/api/documentation')
+    $this->actingAs($admin)
+        ->get('/api/documentation')
         ->assertOk();
 
     $spec = json_decode((string) file_get_contents(public_path('openapi.json')), true);

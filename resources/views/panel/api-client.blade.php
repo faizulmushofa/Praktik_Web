@@ -108,7 +108,7 @@
                                 <input
                                     type="email"
                                     id="jwt-email"
-                                    value="user@example.com"
+                                    value="admin@kopianom.id"
                                     required
                                     class="w-full px-3 py-2 rounded-xl border border-[#D8D5CE] bg-[#FAF9F6] text-xs focus:outline-none focus:bg-white focus:border-[#141413]"
                                 >

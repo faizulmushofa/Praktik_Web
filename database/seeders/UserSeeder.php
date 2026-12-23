@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 class UserSeeder extends Seeder
 {
     /**
-     * Seed default users for JWT API testing.
+     * Seed default regular user and admin accounts.
      */
     public function run(): void
     {
@@ -25,9 +25,9 @@ class UserSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@kopianom.id'],
             [
-                'name' => 'Roaster Kopi Anom',
+                'name' => 'Admin Roastery Kopi Anom',
                 'phone' => '081298765432',
-                'role' => 'petani',
+                'role' => 'admin',
                 'password' => 'password',
             ],
         );

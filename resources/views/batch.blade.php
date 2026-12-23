@@ -100,6 +100,13 @@
                 >
                     <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                     <span id="batch-auth-name" class="max-w-[120px] truncate font-bold">Akun</span>
+                    <a
+                        id="batch-admin-link"
+                        href="{{ route('panel.products.index') }}"
+                        class="hidden px-2.5 py-1 rounded-full bg-[#141413] text-white hover:bg-[#2B2B29] text-[11px] font-bold transition"
+                    >
+                        Panel Admin
+                    </a>
                     <button
                         type="button"
                         id="batch-auth-logout"
@@ -147,13 +154,22 @@
                 class="hidden items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs bg-white border border-[#E5E5E3]"
             >
                 <span id="batch-mobile-auth-name" class="font-bold text-[#111111] truncate">Akun</span>
-                <button
-                    type="button"
-                    id="batch-mobile-auth-logout"
-                    class="px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-bold text-[11px] cursor-pointer"
-                >
-                    Keluar
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <a
+                        id="batch-mobile-admin-link"
+                        href="{{ route('panel.products.index') }}"
+                        class="hidden px-2.5 py-1 rounded-md bg-[#141413] text-white font-bold text-[11px]"
+                    >
+                        Panel Admin
+                    </a>
+                    <button
+                        type="button"
+                        id="batch-mobile-auth-logout"
+                        class="px-2.5 py-1 rounded-md bg-red-50 text-red-700 font-bold text-[11px] cursor-pointer"
+                    >
+                        Keluar
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -732,8 +748,8 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ url('/panel/products') }}" class="hover:text-white transition-colors">
-                                Upload Produk
+                            <a href="{{ route('login') }}" class="hover:text-white transition-colors">
+                                Masuk Akun
                             </a>
                         </li>
                     </ul>
@@ -1882,14 +1898,17 @@
                 }
 
                 const isLoggedIn = Boolean(token);
+                const isAdmin = isLoggedIn && user?.role === 'admin';
                 const displayName = user?.name || user?.email || 'Akun Aktif';
 
                 const navLogin = document.getElementById('batch-auth-login');
                 const navUser = document.getElementById('batch-auth-user');
                 const navName = document.getElementById('batch-auth-name');
+                const navAdminLink = document.getElementById('batch-admin-link');
                 const mobileLogin = document.getElementById('batch-mobile-auth-login');
                 const mobileUser = document.getElementById('batch-mobile-auth-user');
                 const mobileName = document.getElementById('batch-mobile-auth-name');
+                const mobileAdminLink = document.getElementById('batch-mobile-admin-link');
 
                 if (navLogin) {
                     navLogin.classList.toggle('sm:inline-flex', !isLoggedIn);
@@ -1899,6 +1918,9 @@
                 }
                 if (navName) {
                     navName.textContent = displayName;
+                }
+                if (navAdminLink) {
+                    navAdminLink.classList.toggle('hidden', !isAdmin);
                 }
 
                 if (mobileLogin) {
@@ -1911,6 +1933,18 @@
                 }
                 if (mobileName) {
                     mobileName.textContent = displayName;
+                }
+                if (mobileAdminLink) {
+                    mobileAdminLink.classList.toggle('hidden', !isAdmin);
+                }
+
+                if (isLoggedIn && user) {
+                    if (inputCustName && !inputCustName.value.trim() && user.name) {
+                        inputCustName.value = user.name;
+                    }
+                    if (inputCustPhone && !inputCustPhone.value.trim() && user.phone) {
+                        inputCustPhone.value = user.phone;
+                    }
                 }
             };
 

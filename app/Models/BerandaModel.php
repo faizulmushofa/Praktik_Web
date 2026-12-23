@@ -14,8 +14,6 @@ class BerandaModel
             ['label' => 'Katalog & Racik', 'href' => '#katalog', 'active' => false],
             ['label' => 'Cara Seduh', 'href' => '#seduh', 'active' => false],
             ['label' => 'Lacak Batch', 'href' => url('/batch'), 'active' => false],
-            ['label' => 'Upload Produk', 'href' => url('/panel/products'), 'active' => false],
-            ['label' => 'API Client', 'href' => url('/panel/api-client'), 'active' => false],
         ];
     }
 

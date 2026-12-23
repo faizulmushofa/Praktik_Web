@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AdminRoleMiddleware;
 use App\Http\Middleware\JwtAuthMiddleware;
 use App\Http\Middleware\PanelAuthMiddleware;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['kopi_anom_token']);
         $middleware->alias([
             'jwt.auth' => JwtAuthMiddleware::class,
+            'jwt.admin' => AdminRoleMiddleware::class,
             'panel.auth' => PanelAuthMiddleware::class,
         ]);
     })

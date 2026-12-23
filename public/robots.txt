@@ -6,4 +6,4 @@ Disallow: /swagger
 Disallow: /login
 Disallow: /register
 
-Sitemap: http://localhost:8000/sitemap.xml
+Sitemap: https://kopianom.my.id/sitemap.xml

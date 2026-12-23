@@ -654,8 +654,6 @@ class BatchModel
             ['label' => 'Katalog & Racik', 'href' => url('/#katalog'), 'active' => false],
             ['label' => 'Cara Seduh', 'href' => url('/#seduh'), 'active' => false],
             ['label' => 'Lacak Batch', 'href' => url('/batch'), 'active' => true],
-            ['label' => 'Upload Produk', 'href' => url('/panel/products'), 'active' => false],
-            ['label' => 'API Client', 'href' => url('/panel/api-client'), 'active' => false],
         ];
     }
 

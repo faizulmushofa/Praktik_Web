@@ -16,45 +16,55 @@ class PanelAuthMiddleware
     ) {}
 
     /**
-     * Allow panel write requests authenticated via web session or a valid JWT.
+     * Allow admin panel and Swagger access only to authenticated admin users.
      *
      * @param  Closure(Request): (Response)  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::user() instanceof User) {
-            return $next($request);
-        }
+        $user = Auth::user() instanceof User ? Auth::user() : null;
 
-        $token = $request->bearerToken()
-            ?: $request->string('jwt_token')->toString()
-            ?: (string) $request->cookie('kopi_anom_token', '');
+        if ($user === null) {
+            $token = $request->bearerToken()
+                ?: $request->string('jwt_token')->toString()
+                ?: (string) $request->cookie('kopi_anom_token', '');
 
-        if ($token !== '') {
-            $payload = $this->jwtService->verifyToken($token);
+            if ($token !== '') {
+                $payload = $this->jwtService->verifyToken($token);
 
-            if ($payload !== null) {
-                $user = User::find($payload['sub']);
-
-                if ($user !== null) {
-                    Auth::setUser($user);
-                    $request->setUserResolver(fn (): User => $user);
-
-                    return $next($request);
+                if ($payload !== null) {
+                    $user = User::find($payload['sub']);
                 }
             }
         }
 
-        if ($request->expectsJson()) {
-            return response()->json([
-                'message' => 'Unauthenticated.',
-            ], 401);
+        if ($user === null) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Unauthenticated.',
+                ], 401);
+            }
+
+            return redirect()
+                ->route('login')
+                ->withErrors([
+                    'auth' => 'Silakan masuk sebagai Admin untuk mengakses halaman tersebut.',
+                ]);
         }
 
-        return redirect()
-            ->route('login')
-            ->withErrors([
-                'auth' => 'Silakan masuk terlebih dahulu untuk mengelola katalog produk.',
-            ]);
+        if (! $user->isAdmin()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Forbidden. Akses khusus admin.',
+                ], 403);
+            }
+
+            abort(403, 'Akses ditolak. Halaman ini khusus Admin Kopi Anom.');
+        }
+
+        Auth::setUser($user);
+        $request->setUserResolver(fn (): User => $user);
+
+        return $next($request);
     }
 }
