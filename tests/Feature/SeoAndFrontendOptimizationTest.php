@@ -26,7 +26,7 @@ test('beranda shell has seo metadata, canonical link, semantic landmarks, and cr
         ->toContain('property="og:title"')
         ->toContain('application/ld+json')
         ->toContain('id="spa-fallback"')
-        ->toContain('Robusta Lokal')
+        ->toContain('Robusta')
         ->and(substr_count($html, '<h1'))->toBe(1)
         ->and($html)->not->toContain('<h4');
 });

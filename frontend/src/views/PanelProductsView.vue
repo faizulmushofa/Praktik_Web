@@ -185,6 +185,9 @@ onMounted(() => {
                 </a>
 
                 <div class="flex items-center gap-4">
+                    <a href="/panel/batches" class="text-xs font-semibold text-[#5E5E5A] hover:text-[#111111] transition">
+                        Kelola Batch
+                    </a>
                     <a href="/panel/api-client" class="text-xs font-semibold text-[#5E5E5A] hover:text-[#111111] transition">
                         API Client (Week 13)
                     </a>

@@ -612,11 +612,8 @@ watch(
         <header class="sticky top-0 z-50 bg-[#F2F2F0]/95 backdrop-blur-sm border-b border-[#E5E5E3]">
             <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
                 <a href="/" class="inline-flex items-center gap-2.5 group shrink-0 whitespace-nowrap">
-                    <span class="w-7 h-7 rounded-full bg-[#111111] text-white flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-4.97-4.03-9-9-9Z" />
-                            <path d="M12 3c-1.5 3.5-1.5 14.5 0 18" />
-                        </svg>
+                    <span class="w-11 h-11 rounded-full bg-[#F7F5EC] border border-[#E5E5E3] flex items-center justify-center overflow-hidden transition-transform duration-200 group-hover:scale-105">
+                        <img :src="'/images/logo.svg'" alt="Logo Kopi Anom" class="w-full h-full object-contain">
                     </span>
                     <span class="text-sm font-extrabold tracking-tight uppercase text-[#111111] whitespace-nowrap">
                         KOPI ANOM

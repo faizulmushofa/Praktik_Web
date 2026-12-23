@@ -1,12 +1,3 @@
-FROM node:22-alpine AS assets
-
-WORKDIR /app
-COPY package.json package-lock.json vite.config.js ./
-COPY resources ./resources
-COPY app ./app
-
-RUN npm ci --no-audit --no-fund && npm run build
-
 FROM php:8.4-fpm-alpine
 
 RUN apk add --no-cache \
@@ -39,7 +30,6 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction
 
 COPY . .
-COPY --from=assets /app/public/build ./public/build
 
 RUN composer dump-autoload --optimize --no-dev --no-interaction \
     && cp /usr/local/etc/php/php.ini-production /usr/local/etc/php/php.ini \

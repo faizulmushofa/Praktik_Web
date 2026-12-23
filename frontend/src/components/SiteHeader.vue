@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue';
 import { useAuth } from '../composables/useAuth';
 
 const props = defineProps({
@@ -19,53 +19,123 @@ function doLogout() {
     mobileOpen.value = false;
 }
 
-onMounted(() => hydrate());
+// ---- Sliding underline indicator -------------------------------------------
+const navRef = ref(null);
+const activeIndex = ref(0);
+const indicatorStyle = ref({ width: '0px', transform: 'translateX(0px)' });
+let manualLockUntil = 0;
+let scrollTicking = false;
+
+function syncInitialActiveIndex() {
+    const idx = props.navLinks.findIndex((l) => Boolean(l.active));
+    activeIndex.value = idx >= 0 ? idx : 0;
+}
+
+function updateIndicatorPosition() {
+    const navEl = navRef.value;
+    if (!navEl) return;
+    const links = navEl.querySelectorAll('[data-nav-link]');
+    const target = links[activeIndex.value] || links[0];
+    if (!target) return;
+    indicatorStyle.value = {
+        width: `${target.offsetWidth}px`,
+        transform: `translateX(${target.offsetLeft}px)`,
+    };
+}
+
+function onNavLinkClick(idx) {
+    manualLockUntil = Date.now() + 700;
+    activeIndex.value = idx;
+    updateIndicatorPosition();
+}
+
+function detectSectionFromScroll() {
+    if (Date.now() < manualLockUntil || !props.navLinks.length) return;
+    // Only auto-track scroll sections when on homepage (where #katalog / #seduh exist)
+    const katalogEl = document.getElementById('katalog');
+    const seduhEl = document.getElementById('seduh');
+    if (!katalogEl && !seduhEl) return;
+
+    const scrollPos = window.scrollY + 140;
+    const seduhIdx = props.navLinks.findIndex((l) => String(l.href || '').includes('#seduh'));
+    const katalogIdx = props.navLinks.findIndex((l) => String(l.href || '').includes('#katalog'));
+
+    let nextIdx = 0;
+    if (seduhEl && seduhIdx >= 0 && scrollPos >= seduhEl.offsetTop) {
+        nextIdx = seduhIdx;
+    } else if (katalogEl && katalogIdx >= 0 && scrollPos >= katalogEl.offsetTop) {
+        nextIdx = katalogIdx;
+    }
+
+    if (nextIdx !== activeIndex.value) {
+        activeIndex.value = nextIdx;
+        updateIndicatorPosition();
+    }
+}
+
+function onWindowScroll() {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+        detectSectionFromScroll();
+        scrollTicking = false;
+    });
+}
+
+watch(
+    () => props.navLinks,
+    async () => {
+        syncInitialActiveIndex();
+        await nextTick();
+        updateIndicatorPosition();
+    },
+    { deep: true, immediate: true }
+);
+
+onMounted(() => {
+    hydrate();
+    syncInitialActiveIndex();
+    requestAnimationFrame(() => updateIndicatorPosition());
+    window.addEventListener('scroll', onWindowScroll, { passive: true });
+    window.addEventListener('resize', updateIndicatorPosition);
+});
+
+onBeforeUnmount(() => {
+    window.removeEventListener('scroll', onWindowScroll);
+    window.removeEventListener('resize', updateIndicatorPosition);
+});
 </script>
 
 <template>
     <header class="sticky top-0 z-50 bg-[#F2F2F0]/95 backdrop-blur-sm border-b border-[#E5E5E3]">
         <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-4">
             <a href="/" class="inline-flex items-center gap-2.5 group shrink-0 whitespace-nowrap">
-                <span class="w-8 h-8 rounded-full bg-[#1E1A17] flex items-center justify-center overflow-hidden transition-transform duration-200 group-hover:scale-105">
-                    <svg class="w-full h-full p-0.5" viewBox="0 0 400 400" fill="none" role="img" aria-label="Logo Nemu Kopi">
-                        <g fill="none" stroke="#F7F5EC" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M229.5 32.6 A170 170 0 1 1 170.5 32.6" />
-                            <path d="M217.9 143.2 A74 74 0 0 1 268.6 187.3" />
-                            <path d="M182.1 143.2 A74 74 0 0 0 131.4 187.3" />
-                            <path d="M226.1 110.2 A108 108 0 0 1 300.1 174.5" />
-                            <path d="M173.9 110.2 A108 108 0 0 0 99.9 174.5" />
-                            <path d="M232.9 83.0 A136 136 0 0 1 326.1 164.1" />
-                            <path d="M167.1 83.0 A136 136 0 0 0 73.9 164.1" />
-                            <path d="M200 140 C184 122 216 106 200 88 C184 70 216 56 200 40" />
-                            <ellipse cx="200" cy="232" rx="42" ry="52" fill="#C8324F" stroke="none" />
-                            <circle cx="200" cy="194" r="4.5" fill="#F7F5EC" stroke="none" />
-                            <path d="M177 218 Q179 202 190 195" stroke="#1E1A17" stroke-width="4.2" />
-                            <g>
-                                <path d="M200 328 C205 280 260 228 330 222 C322 285 265 330 200 328 Z" fill="#1E1A17" />
-                                <path d="M212 302 C235 275 265 255 298 245" />
-                            </g>
-                            <g transform="translate(400,0) scale(-1,1)">
-                                <path d="M200 328 C205 280 260 228 330 222 C322 285 265 330 200 328 Z" fill="#1E1A17" />
-                                <path d="M212 302 C235 275 265 255 298 245" />
-                            </g>
-                        </g>
-                    </svg>
+                <span class="w-11 h-11 rounded-full bg-[#F7F5EC] border border-[#E5E5E3] flex items-center justify-center overflow-hidden transition-transform duration-200 group-hover:scale-105">
+                    <img :src="'/images/logo.svg'" alt="Logo Kopi Anom" class="w-full h-full object-contain">
                 </span>
                 <span class="text-sm font-extrabold tracking-tight uppercase text-[#111111] whitespace-nowrap">
                     KOPI ANOM
                 </span>
             </a>
 
-            <nav class="hidden md:flex items-center gap-7" aria-label="Navigasi Utama">
+            <nav ref="navRef" id="desktop-main-nav" class="relative hidden md:flex items-center gap-7" aria-label="Navigasi Utama">
                 <a
-                    v-for="link in navLinks"
+                    v-for="(link, idx) in navLinks"
                     :key="link.label"
                     :href="link.href"
-                    class="text-xs whitespace-nowrap shrink-0 pb-1 transition-colors"
-                    :class="link.active ? 'font-bold text-[#111111] border-b-2 border-[#111111]' : 'font-medium text-[#5E5E5A] hover:text-[#111111] border-b-2 border-transparent'"
+                    data-nav-link
+                    @click="onNavLinkClick(idx)"
+                    class="text-xs whitespace-nowrap shrink-0 pb-1.5 transition-colors"
+                    :class="idx === activeIndex ? 'font-bold text-[#111111]' : 'font-medium text-[#5E5E5A] hover:text-[#111111]'"
                 >
                     {{ link.label }}
                 </a>
+                <span
+                    id="nav-active-indicator"
+                    class="pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[#111111] rounded-full transition-all duration-300 ease-out"
+                    :style="indicatorStyle"
+                    aria-hidden="true"
+                ></span>
             </nav>
 
             <div class="flex items-center gap-2.5 shrink-0">
@@ -136,13 +206,13 @@ onMounted(() => hydrate());
 
         <div v-show="mobileOpen" id="mobile-menu-panel" class="md:hidden border-t border-[#E5E5E3] bg-[#F2F2F0] px-6 py-3 space-y-1">
             <a
-                v-for="link in navLinks"
+                v-for="(link, idx) in navLinks"
                 :key="link.label"
                 :href="link.href"
                 data-mobile-nav-link
-                @click="mobileOpen = false"
+                @click="onNavLinkClick(idx); mobileOpen = false"
                 class="block px-3 py-2 rounded-lg text-xs transition"
-                :class="link.active ? 'font-bold bg-white text-[#111111]' : 'font-medium text-[#5E5E5A] hover:bg-white hover:text-[#111111]'"
+                :class="idx === activeIndex ? 'font-bold bg-white text-[#111111]' : 'font-medium text-[#5E5E5A] hover:bg-white hover:text-[#111111]'"
             >
                 {{ link.label }}
             </a>

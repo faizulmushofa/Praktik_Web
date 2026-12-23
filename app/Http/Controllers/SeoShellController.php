@@ -6,6 +6,7 @@ use App\Models\BatchModel;
 use App\Models\BerandaModel;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 /**
  * Serves the SEO shell for public SPA routes.
@@ -36,7 +37,7 @@ class SeoShellController extends Controller
             'description' => 'Kopi Anom menghadirkan kopi petik ceri merah 100% dari lereng Malang dengan sangrai micro-batch segar, racikan custom blend, dan pelacakan QR tiap kemasan.',
             'canonical' => url('/'),
             'robots' => 'index, follow',
-            'og_image' => 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=85',
+            'og_image' => asset('images/hero.jpeg'),
             'json_ld' => [
                 '@context' => 'https://schema.org',
                 '@type' => 'Organization',
@@ -85,7 +86,7 @@ class SeoShellController extends Controller
 
         $meta = [
             'title' => $batch['title'].' ('.$code.') — Paspor Batch | Kopi Anom',
-            'description' => \Illuminate\Support\Str::limit(
+            'description' => Str::limit(
                 ($batch['subtitle'] ?? '').' Lokasi: '.($batch['lokasi'] ?? '').', Varietas: '.($batch['varietas'] ?? '').'.',
                 155
             ),

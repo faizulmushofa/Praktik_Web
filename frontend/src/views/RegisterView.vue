@@ -119,21 +119,8 @@ async function submitRegister() {
         <header class="w-full border-b border-[#EDE7DC]/80 bg-[#F2F2F0]/90 backdrop-blur-md">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
                 <a href="/" class="inline-flex items-center gap-2.5 group shrink-0">
-                    <span class="w-7 h-7 flex items-center justify-center">
-                        <svg viewBox="0 0 400 400" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <g stroke="#1E1A17" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="195" y="218" width="10" height="122" rx="4" fill="#1E1A17" />
-                                <path d="M180 218 C178 165 182 115 200 72 C218 115 222 165 220 218 Z" fill="#1E1A17" />
-                                <g>
-                                    <path d="M200 328 C205 280 260 228 330 222 C322 285 265 330 200 328 Z" fill="#1E1A17" />
-                                    <path d="M212 302 C235 275 265 255 298 245" />
-                                </g>
-                                <g transform="translate(400,0) scale(-1,1)">
-                                    <path d="M200 328 C205 280 260 228 330 222 C322 285 265 330 200 328 Z" fill="#1E1A17" />
-                                    <path d="M212 302 C235 275 265 255 298 245" />
-                                </g>
-                            </g>
-                        </svg>
+                    <span class="w-9 h-9 rounded-full bg-[#F7F5EC] border border-[#E5E5E3] flex items-center justify-center overflow-hidden">
+                        <img :src="'/images/logo.svg'" alt="Logo Kopi Anom" class="w-full h-full object-contain">
                     </span>
                     <span class="text-sm font-extrabold tracking-tight uppercase text-[#111111]">KOPI ANOM</span>
                 </a>

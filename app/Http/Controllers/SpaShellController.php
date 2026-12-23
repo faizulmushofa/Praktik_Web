@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BerandaModel;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\File;
 
@@ -44,6 +45,16 @@ class SpaShellController extends Controller
         ]);
     }
 
+    public function panelBatches(): Response
+    {
+        return $this->shell('panelBatches', [
+            'title' => 'Kelola Batch & Paspor QR — Kopi Anom',
+            'description' => 'Panel internal pengelolaan batch sangrai dan paspor transparansi Kopi Anom.',
+            'canonical' => url('/panel/batches'),
+            'robots' => 'noindex, nofollow',
+        ]);
+    }
+
     public function apiClient(): Response
     {
         return $this->shell('apiClient', [
@@ -79,7 +90,7 @@ class SpaShellController extends Controller
      */
     public function notFound(): Response
     {
-        $beranda = app(\App\Models\BerandaModel::class);
+        $beranda = app(BerandaModel::class);
 
         return $this->shell('notFound', [
             'title' => 'Halaman tidak ditemukan — Kopi Anom',

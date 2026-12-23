@@ -50,6 +50,7 @@ Route::get('/legacy-products', [SpaShellController::class, 'legacyProducts'])->n
 // Admin-only SPA pages keep the server-side guard (redirect to login / 403).
 Route::middleware('panel.auth')->group(function (): void {
     Route::get('/panel/products', [SpaShellController::class, 'panelProducts'])->name('spa.panel.products');
+    Route::get('/panel/batches', [SpaShellController::class, 'panelBatches'])->name('spa.panel.batches');
     Route::get('/panel/api-client', [SpaShellController::class, 'apiClient'])->name('spa.panel.api-client');
     Route::get('/swagger', [SpaShellController::class, 'swagger'])->name('spa.swagger');
     Route::get('/api/documentation', [SwaggerController::class, 'index'])->name('swagger.docs');

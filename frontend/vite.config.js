@@ -6,20 +6,26 @@ import tailwindcss from '@tailwindcss/vite';
 // the SEO shell (resources/views/spa/shell.blade.php) can reference it through
 // public/build/.vite/manifest.json. During `npm run dev` the Vite dev server
 // serves the SPA at the site root and proxies API calls to the Laravel backend.
-export default defineConfig(({ command }) => ({
-    // Production assets live in Laravel's public/build, so their URLs must be
-    // prefixed with /build/. The dev server owns the root for convenience.
-    base: command === 'serve' ? '/' : '/build/',
-    plugins: [vue(), tailwindcss()],
-    build: {
-        // Emit into Laravel's public/build (the default Vite directory).
-        outDir: '../public/build',
-        emptyOutDir: true,
-        manifest: true,
-        rollupOptions: {
-            input: 'src/main.js',
-        },
-    },
+export default defineConfig(({ command, mode }) => {
+    const isStandalone = mode === 'standalone';
+
+    return {
+        base: command === 'serve' || isStandalone ? '/' : '/build/',
+        plugins: [vue(), tailwindcss()],
+        build: isStandalone
+            ? {
+                  outDir: 'dist',
+                  emptyOutDir: true,
+              }
+            : {
+                  // Emit into Laravel's public/build (the default Vite directory).
+                  outDir: '../public/build',
+                  emptyOutDir: true,
+                  manifest: true,
+                  rollupOptions: {
+                      input: 'src/main.js',
+                  },
+              },
     server: {
         port: 5173,
         proxy: {
@@ -28,6 +34,10 @@ export default defineConfig(({ command }) => ({
                 changeOrigin: true,
             },
             '/storage': {
+                target: 'http://localhost:8000',
+                changeOrigin: true,
+            },
+            '/images': {
                 target: 'http://localhost:8000',
                 changeOrigin: true,
             },
@@ -47,4 +57,5 @@ export default defineConfig(({ command }) => ({
             },
         },
     },
-}));
+    };
+});

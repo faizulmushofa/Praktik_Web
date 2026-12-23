@@ -1,12 +1,13 @@
 services:
-  app:
+  anom-be:
+    image: ghcr.io/faizulmushofa/anom-be:latest
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: kopianom-app
+    container_name: anom-be
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:8000:80"
+    expose:
+      - "80"
     environment:
       APP_NAME: "Kopi Anom"
       APP_ENV: production
@@ -15,9 +16,24 @@ services:
       CORS_ALLOWED_ORIGINS: "https://kopianom.my.id,https://www.kopianom.my.id"
       DB_CONNECTION: sqlite
       DB_DATABASE: /var/www/html/database/data/database.sqlite
+      RAJAONGKIR_API_KEY: "${RAJAONGKIR_API_KEY:-}"
+      RAJAONGKIR_BASE_URL: "${RAJAONGKIR_BASE_URL:-https://rajaongkir.komerce.id/api/v1}"
+      RAJAONGKIR_ORIGIN_ID: "${RAJAONGKIR_ORIGIN_ID:-46748}"
     volumes:
       - kopianom_storage:/var/www/html/storage/app/public
       - kopianom_db:/var/www/html/database/data
+
+  anom-fe:
+    image: ghcr.io/faizulmushofa/anom-fe:latest
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: anom-fe
+    restart: unless-stopped
+    depends_on:
+      - anom-be
+    ports:
+      - "127.0.0.1:8000:80"
 
 volumes:
   kopianom_storage:

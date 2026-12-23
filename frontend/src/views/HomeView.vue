@@ -38,7 +38,7 @@ useSeo({
     description:
         'Kopi Anom menghadirkan kopi petik ceri merah 100% dari lereng Malang dengan sangrai micro-batch segar, racikan custom blend, dan pelacakan QR tiap kemasan.',
     canonical: typeof window !== 'undefined' ? window.location.origin + '/' : '',
-    ogImage: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=85',
+    ogImage: typeof window !== 'undefined' ? window.location.origin + '/images/hero.jpeg' : '/images/hero.jpeg',
     jsonLd: {
         '@context': 'https://schema.org',
         '@type': 'Organization',
@@ -241,7 +241,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
                         <div class="lg:col-span-6">
                             <div class="relative rounded-2xl overflow-hidden shadow-md bg-[#E8E2D8] aspect-[4/3]" data-reveal style="--reveal-delay: 140ms;">
                                 <img
-                                    src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=85"
+                                    :src="'/images/hero.jpeg'"
                                     alt="Biji kopi sangrai segar Kopi Anom dengan latar pegunungan Malang"
                                     width="1200"
                                     height="900"
@@ -255,10 +255,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
                                 <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent pointer-events-none"></div>
                                 <div class="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-xs bg-[#181512]/85 backdrop-blur-md text-white rounded-xl p-3.5 border border-white/15">
                                     <p class="text-[10px] font-bold uppercase tracking-widest text-[#F2C94C]">
-                                        BATCH #04 &bull; LERENG MALANG
+                                        BATCH #1 &bull; LERENG MALANG
                                     </p>
                                     <p class="mt-1 text-xs font-semibold leading-snug">
-                                        Dipetik Merah 1.200 MDPL &bull; Sangrai Segar Mingguan
+                                        100% Petik Merah &bull; Sangrai Segar Mingguan
                                     </p>
                                 </div>
                             </div>

@@ -59,6 +59,14 @@ export const ProductsApi = {
     remove: (id) => api.delete(`/products/${id}`).then((r) => r.data),
 };
 
+export const BatchesApi = {
+    list: () => api.get('/batches').then((r) => r.data),
+    show: (kode) => api.get(`/batches/${encodeURIComponent(kode)}`).then((r) => r.data),
+    create: (payload, config = {}) => api.post('/batches', payload, config).then((r) => r.data),
+    update: (kode, payload, config = {}) => api.post(`/batches/${encodeURIComponent(kode)}`, payload, config).then((r) => r.data),
+    remove: (kode) => api.delete(`/batches/${encodeURIComponent(kode)}`).then((r) => r.data),
+};
+
 export const AuthApi = {
     login: (payload) => api.post('/login', payload).then((r) => r.data),
     register: (payload) => api.post('/register', payload).then((r) => r.data),
@@ -66,7 +74,7 @@ export const AuthApi = {
 };
 
 export const ShippingApi = {
-    destinations: (query) => api.get('/shipping/destinations', { params: { q: query } }).then((r) => r.data),
+    destinations: (query) => api.get('/shipping/destinations', { params: { search: query } }).then((r) => r.data),
     cost: (payload) => api.post('/shipping/cost', payload).then((r) => r.data),
 };
 

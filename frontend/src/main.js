@@ -28,6 +28,34 @@ const router = createRouter({
     },
 });
 
+router.beforeEach((to) => {
+    let token = null;
+    let user = null;
+    try {
+        token = localStorage.getItem('kopi_anom_token');
+        const rawUser = localStorage.getItem('kopi_anom_user');
+        user = rawUser ? JSON.parse(rawUser) : null;
+    } catch {
+        token = null;
+        user = null;
+    }
+
+    if (to.meta?.requiresAuth) {
+        if (!token) {
+            return { name: 'login' };
+        }
+        if (to.meta?.adminOnly && user?.role !== 'admin') {
+            return { name: 'beranda' };
+        }
+    }
+
+    if (to.meta?.guestOnly && token) {
+        return user?.role === 'admin' ? { name: 'panel.products.index' } : { name: 'beranda' };
+    }
+
+    return true;
+});
+
 const head = createHead();
 
 const app = createApp(App);

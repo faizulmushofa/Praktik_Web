@@ -36,19 +36,25 @@ export const routes = [
         path: '/panel/products',
         name: 'panel.products.index',
         component: () => import('../views/PanelProductsView.vue'),
-        meta: { page: 'panelProducts', requiresAuth: true },
+        meta: { page: 'panelProducts', requiresAuth: true, adminOnly: true },
+    },
+    {
+        path: '/panel/batches',
+        name: 'panel.batches.index',
+        component: () => import('../views/PanelBatchesView.vue'),
+        meta: { page: 'panelBatches', requiresAuth: true, adminOnly: true },
     },
     {
         path: '/panel/api-client',
         name: 'panel.api-client',
         component: () => import('../views/ApiClientView.vue'),
-        meta: { page: 'apiClient', requiresAuth: true },
+        meta: { page: 'apiClient', requiresAuth: true, adminOnly: true },
     },
     {
         path: '/swagger',
         name: 'swagger',
         component: () => import('../views/SwaggerView.vue'),
-        meta: { page: 'swagger' },
+        meta: { page: 'swagger', requiresAuth: true, adminOnly: true },
     },
     {
         path: '/legacy-products',
