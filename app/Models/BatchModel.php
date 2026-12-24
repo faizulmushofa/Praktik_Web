@@ -502,10 +502,10 @@ class BatchModel
     public function getNavLinks(): array
     {
         return [
-            ['label' => 'Beranda', 'href' => url('/'), 'active' => false],
-            ['label' => 'Katalog & Racik', 'href' => url('/#katalog'), 'active' => false],
-            ['label' => 'Cara Seduh', 'href' => url('/#seduh'), 'active' => false],
-            ['label' => 'Lacak Batch', 'href' => url('/batch'), 'active' => true],
+            ['label' => 'Beranda', 'href' => '/', 'active' => false],
+            ['label' => 'Katalog & Racik', 'href' => '/#katalog', 'active' => false],
+            ['label' => 'Cara Seduh', 'href' => '/#seduh', 'active' => false],
+            ['label' => 'Lacak Batch', 'href' => '/batch', 'active' => true],
         ];
     }
 

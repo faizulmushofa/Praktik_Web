@@ -10,10 +10,10 @@ class BerandaModel
     public function getNavLinks(): array
     {
         return [
-            ['label' => 'Beranda', 'href' => url('/'), 'active' => true],
+            ['label' => 'Beranda', 'href' => '/', 'active' => true],
             ['label' => 'Katalog & Racik', 'href' => '#katalog', 'active' => false],
             ['label' => 'Cara Seduh', 'href' => '#seduh', 'active' => false],
-            ['label' => 'Lacak Batch', 'href' => url('/batch'), 'active' => false],
+            ['label' => 'Lacak Batch', 'href' => '/batch', 'active' => false],
         ];
     }
 
