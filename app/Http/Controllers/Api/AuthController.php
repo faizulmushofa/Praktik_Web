@@ -61,17 +61,34 @@ class AuthController extends Controller
      */
     public function register(Request $request): JsonResponse
     {
+        if (is_string($request->input('name'))) {
+            $request->merge([
+                'name' => trim($request->input('name')),
+            ]);
+        }
+
         if (is_string($request->input('email'))) {
             $request->merge([
                 'email' => Str::lower(trim($request->input('email'))),
             ]);
         }
 
+        if (is_string($request->input('phone'))) {
+            $trimmedPhone = trim($request->input('phone'));
+            $request->merge([
+                'phone' => $trimmedPhone !== '' ? $trimmedPhone : null,
+            ]);
+        }
+
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', 'unique:users,name'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'max:20', 'unique:users,phone'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'name.unique' => 'Nama / username ini sudah terdaftar.',
+            'email.unique' => 'Email ini sudah terdaftar.',
+            'phone.unique' => 'Nomor WhatsApp ini sudah terdaftar.',
         ]);
 
         $user = User::create([
