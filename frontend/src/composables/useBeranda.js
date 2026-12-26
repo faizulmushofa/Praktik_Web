@@ -330,15 +330,34 @@ export function useBeranda(props) {
 
         invoiceSubmitting.value = true;
         try {
+            let authToken = null;
+            try {
+                authToken = localStorage.getItem('kopi_anom_token');
+            } catch {
+                authToken = null;
+            }
+            const chosenRate = shippingServices.value[Number(shippingServiceIndex.value)] || null;
+            const courierName = chosenRate
+                ? `${String(chosenRate.code || '').toUpperCase()} ${chosenRate.service}`.trim()
+                : null;
+            const etdText = chosenRate?.etd || null;
+
+            const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+            if (authToken) {
+                headers.Authorization = `Bearer ${authToken}`;
+            }
+
             const response = await fetch('/api/orders', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                headers,
                 body: JSON.stringify({
                     customer_name: name,
                     customer_phone: phone,
                     customer_address: address,
                     customer_postal_code: postalCode,
                     shipping_cost: shippingCost.value,
+                    courier: courierName,
+                    estimated_arrival: etdText,
                     source: 'beranda',
                     items: cart.value.map((item) => ({
                         name: item.name,

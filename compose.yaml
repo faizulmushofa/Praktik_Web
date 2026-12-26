@@ -13,7 +13,7 @@ services:
       APP_ENV: production
       APP_DEBUG: "false"
       APP_URL: "https://kopianom.my.id"
-      CORS_ALLOWED_ORIGINS: "https://kopianom.my.id,https://www.kopianom.my.id"
+      CORS_ALLOWED_ORIGINS: "https://kopianom.my.id,https://www.kopianom.my.id,http://localhost:8081,http://127.0.0.1:8081"
       DB_CONNECTION: sqlite
       DB_DATABASE: /var/www/html/database/data/database.sqlite
       RAJAONGKIR_API_KEY: "${RAJAONGKIR_API_KEY:-}"

@@ -44,6 +44,10 @@ class Batch extends Model
         'timeline',
     ];
 
+    protected $appends = [
+        'thumbnail_url',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -57,5 +61,18 @@ class Batch extends Model
             'scores' => 'array',
             'timeline' => 'array',
         ];
+    }
+
+    public function getThumbnailUrlAttribute(): string
+    {
+        $thumb = trim((string) $this->thumbnail);
+        if ($thumb === '') {
+            return asset('images/arabica.jpeg');
+        }
+        if (str_starts_with($thumb, 'http://') || str_starts_with($thumb, 'https://')) {
+            return $thumb;
+        }
+
+        return asset(ltrim($thumb, '/'));
     }
 }

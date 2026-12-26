@@ -12,12 +12,16 @@ use Illuminate\Support\Str;
 
 class BatchApiController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $batches = Batch::latest('id')->get();
+        $query = Batch::query()->latest('id');
+
+        if (! $request->boolean('include_archived')) {
+            $query->where('is_active', true);
+        }
 
         return response()->json([
-            'data' => $batches,
+            'data' => $query->get(),
         ], 200);
     }
 

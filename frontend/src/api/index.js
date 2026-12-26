@@ -60,7 +60,7 @@ export const ProductsApi = {
 };
 
 export const BatchesApi = {
-    list: () => api.get('/batches').then((r) => r.data),
+    list: (params = {}) => api.get('/batches', { params }).then((r) => r.data),
     show: (kode) => api.get(`/batches/${encodeURIComponent(kode)}`).then((r) => r.data),
     create: (payload, config = {}) => api.post('/batches', payload, config).then((r) => r.data),
     update: (kode, payload, config = {}) => api.post(`/batches/${encodeURIComponent(kode)}`, payload, config).then((r) => r.data),

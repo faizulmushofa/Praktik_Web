@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Order;
 use App\Models\User;
 use App\Services\JwtService;
 use Database\Seeders\BatchSeeder;
@@ -135,9 +136,25 @@ test('rejects protected api requests when jwt token has expired', function () {
         ->assertJsonPath('message', 'Token is invalid.');
 });
 
-test('forbids regular pelanggan user from admin write endpoints and order listing', function () {
+test('forbids regular pelanggan user from admin write endpoints while scoping order history to own user_id', function () {
     $regularUser = User::factory()->create();
+    $otherUser = User::factory()->create();
     $token = app(JwtService::class)->generateToken($regularUser);
+
+    Order::create([
+        'user_id' => $otherUser->id,
+        'invoice_number' => '#ANM-9001',
+        'customer_name' => 'Other User',
+        'customer_phone' => '081111111111',
+        'customer_address' => 'Malang',
+        'customer_postal_code' => '65111',
+        'items' => [['name' => 'Robusta', 'price' => 65000, 'qty' => 1]],
+        'subtotal' => 65000,
+        'shipping_cost' => 10000,
+        'grand_total' => 75000,
+        'status' => 'pending',
+        'source' => 'mobile',
+    ]);
 
     $this->withToken($token)
         ->getJson('/api/me')
@@ -159,8 +176,15 @@ test('forbids regular pelanggan user from admin write endpoints and order listin
         ->assertForbidden();
 
     $this->withToken($token)
-        ->getJson('/api/orders')
+        ->putJson('/api/orders/ANM-9001', [
+            'status' => 'shipped',
+        ])
         ->assertForbidden();
+
+    $this->withToken($token)
+        ->getJson('/api/orders')
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
 });
 
 test('allows full admin login to protected write and order api flow with valid bearer token', function () {

@@ -348,17 +348,26 @@
     "/api/orders": {
       "get": {
         "tags": ["4. Orders"],
-        "summary": "Daftar semua pesanan masuk (Admin JWT)",
+        "summary": "Riwayat pesanan milik user login (Protected JWT; tambah ?all=1 untuk Admin)",
         "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "enum": [0, 1], "example": 1 },
+            "description": "Khusus Admin: kirim `all=1` untuk mengambil seluruh pesanan pelanggan."
+          }
+        ],
         "responses": {
-          "200": { "description": "Daftar pesanan" },
-          "401": { "description": "Unauthenticated. / Token is invalid." },
-          "403": { "description": "Forbidden. Akses khusus admin." }
+          "200": { "description": "Daftar riwayat pesanan terurut terbaru" },
+          "401": { "description": "Unauthenticated. / Token is invalid." }
         }
       },
       "post": {
         "tags": ["4. Orders"],
-        "summary": "Buat pesanan baru (Publik / Tanpa Token)",
+        "summary": "Buat pesanan baru (Publik atau dengan Bearer JWT agar user_id tersimpan)",
+        "security": [{ "bearerAuth": [] }, {}],
         "requestBody": {
           "required": true,
           "content": {
@@ -370,11 +379,14 @@
                   "customer_phone": "081234567890",
                   "customer_address": "Jl. Ijen No. 10, Malang",
                   "customer_postal_code": "65111",
-                  "source": "web",
+                  "shipping_cost": 17000,
+                  "courier": "JNE REG",
+                  "estimated_arrival": "1-2 day",
+                  "source": "mobile",
                   "items": [
                     {
-                      "name": "Arabica Malang #04",
-                      "grind": "Halus - Tubruk",
+                      "name": "Arabica #1",
+                      "grind": "Halus",
                       "weight": "200g",
                       "price": 85000,
                       "qty": 1,
@@ -395,7 +407,7 @@
     "/api/orders/{order}": {
       "get": {
         "tags": ["4. Orders"],
-        "summary": "Detail pesanan berdasarkan nomor invoice (Protected JWT)",
+        "summary": "Detail pesanan berdasarkan ID atau nomor invoice (Owner / Admin JWT)",
         "security": [{ "bearerAuth": [] }],
         "parameters": [
           {
@@ -403,12 +415,51 @@
             "in": "path",
             "required": true,
             "schema": { "type": "string", "example": "ANM-1234" },
-            "description": "Nomor invoice pesanan (menerima baik `ANM-1234` tanpa `#` maupun `%23ANM-1234` yang di-URL-encode)."
+            "description": "ID pesanan atau nomor invoice (`ANM-1234` / `%23ANM-1234`)."
           }
         ],
         "responses": {
           "200": { "description": "Detail pesanan ditemukan" },
           "401": { "description": "Unauthenticated. / Token is invalid." },
+          "403": { "description": "Forbidden." },
+          "404": { "description": "Pesanan tidak ditemukan" }
+        }
+      },
+      "put": {
+        "tags": ["4. Orders"],
+        "summary": "Update status, kurir, nomor resi, & estimasi tiba (Admin JWT)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "order",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "example": "ANM-1234" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": ["pending", "paid", "processing", "shipped", "delivered", "cancelled"],
+                    "example": "shipped"
+                  },
+                  "courier": { "type": "string", "example": "JNE REG" },
+                  "tracking_number": { "type": "string", "example": "JNE1234567890ID" },
+                  "estimated_arrival": { "type": "string", "example": "27 Des 2026" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Pesanan berhasil diperbarui" },
+          "401": { "description": "Unauthenticated." },
           "403": { "description": "Forbidden. Akses khusus admin." },
           "404": { "description": "Pesanan tidak ditemukan" }
         }

@@ -28,10 +28,11 @@ Route::post('shipping/cost', [ShippingController::class, 'cost'])->name('api.shi
 
 Route::middleware('jwt.auth')->group(function (): void {
     Route::get('me', [AuthController::class, 'me'])->name('api.me');
+    Route::apiResource('orders', OrderController::class)->only(['index', 'show']);
 });
 
 Route::middleware(['jwt.auth', 'jwt.admin'])->group(function (): void {
     Route::apiResource('products', ProductController::class)->only(['store', 'update', 'destroy']);
     Route::apiResource('batches', BatchApiController::class)->parameters(['batches' => 'kode'])->only(['store', 'update', 'destroy']);
-    Route::apiResource('orders', OrderController::class)->only(['index', 'show']);
+    Route::apiResource('orders', OrderController::class)->only(['update']);
 });

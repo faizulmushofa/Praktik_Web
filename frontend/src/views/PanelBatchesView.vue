@@ -105,7 +105,7 @@ const isEditMode = computed(() => Boolean(editingKode.value));
 async function loadBatches() {
     loading.value = true;
     try {
-        const res = await BatchesApi.list();
+        const res = await BatchesApi.list({ include_archived: 1 });
         batches.value = Array.isArray(res) ? res : res?.data ?? [];
     } catch {
         batches.value = [];
