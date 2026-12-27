@@ -116,7 +116,7 @@ return [
 
     'jwt' => [
         'secret' => env('JWT_SECRET'),
-        'ttl' => (int) env('JWT_TTL', 3600),
+        'ttl' => (int) env('JWT_TTL', 2592000),
     ],
 
 ];
