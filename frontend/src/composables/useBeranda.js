@@ -78,10 +78,71 @@ export function useBeranda(props) {
         blendArabica.value = Number(arabica);
     }
 
-    // ---- Nota (cart summary) -------------------------------------------------
+    // ---- Nota (cart summary) & Voucher --------------------------------------
+    const voucherCodeInput = ref('');
+    const appliedVoucher = ref(null);
+    const voucherLoading = ref(false);
+    const voucherError = ref('');
+    const voucherSuccess = ref('');
+
     const totalQty = computed(() => cart.value.reduce((s, i) => s + i.qty, 0));
     const subtotal = computed(() => cart.value.reduce((s, i) => s + i.price * i.qty, 0));
-    const grandTotal = computed(() => (totalQty.value > 0 ? subtotal.value + shippingCost.value : 0));
+    const discountAmount = computed(() => {
+        if (!appliedVoucher.value || totalQty.value === 0) return 0;
+        return Math.min(subtotal.value, Number(appliedVoucher.value.discount_amount) || 0);
+    });
+    const grandTotal = computed(() => (totalQty.value > 0 ? Math.max(0, subtotal.value + shippingCost.value - discountAmount.value) : 0));
+
+    async function applyVoucher() {
+        const code = (voucherCodeInput.value || '').trim().toUpperCase();
+        voucherError.value = '';
+        voucherSuccess.value = '';
+        if (!code) {
+            voucherError.value = 'Masukkan kode redeem terlebih dahulu.';
+            return;
+        }
+        voucherLoading.value = true;
+        try {
+            let authToken = null;
+            try {
+                authToken = localStorage.getItem('kopi_anom_token');
+            } catch {
+                authToken = null;
+            }
+            const headers = { 'Content-Type': 'application/json', Accept: 'application/json' };
+            if (authToken) {
+                headers.Authorization = `Bearer ${authToken}`;
+            }
+            const res = await fetch('/api/vouchers/validate', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ code, subtotal: subtotal.value }),
+            });
+            const data = await res.json();
+            if (!res.ok || !data?.valid) {
+                appliedVoucher.value = null;
+                voucherError.value = data?.message || 'Kode redeem tidak valid.';
+                return;
+            }
+            appliedVoucher.value = {
+                ...(data.voucher || { code }),
+                discount_amount: Number(data.discount_amount ?? data.voucher?.discount_amount ?? 0),
+            };
+            voucherCodeInput.value = appliedVoucher.value.code;
+            voucherSuccess.value = `${appliedVoucher.value.title || appliedVoucher.value.code} diterapkan (-${formatRupiah(discountAmount.value)})`;
+        } catch {
+            voucherError.value = 'Gagal memverifikasi kode redeem. Coba lagi.';
+        } finally {
+            voucherLoading.value = false;
+        }
+    }
+
+    function removeVoucher() {
+        appliedVoucher.value = null;
+        voucherCodeInput.value = '';
+        voucherError.value = '';
+        voucherSuccess.value = '';
+    }
 
     const formError = ref('');
 
@@ -300,6 +361,8 @@ export function useBeranda(props) {
         subtotal: 0,
         shippingLabel: '',
         shippingCost: 0,
+        voucherCode: '',
+        discountAmount: 0,
         grandTotal: 0,
         items: [],
         whatsappHref: '#',
@@ -325,7 +388,9 @@ export function useBeranda(props) {
         formError.value = '';
 
         const sub = cart.value.reduce((sum, item) => sum + item.price * item.qty, 0);
-        const total = sub + shippingCost.value;
+        const appliedDiscount = discountAmount.value;
+        const appliedCode = appliedVoucher.value?.code || null;
+        const total = Math.max(0, sub + shippingCost.value - appliedDiscount);
         let invoiceCode = 'ANM-' + String(Math.floor(1000 + Math.random() * 9000));
 
         invoiceSubmitting.value = true;
@@ -358,6 +423,7 @@ export function useBeranda(props) {
                     shipping_cost: shippingCost.value,
                     courier: courierName,
                     estimated_arrival: etdText,
+                    voucher_code: appliedCode,
                     source: 'beranda',
                     items: cart.value.map((item) => ({
                         name: item.name,
@@ -396,6 +462,7 @@ export function useBeranda(props) {
             ``,
             `Subtotal: ${formatRupiah(sub)}`,
             `${shippingLabel.value}: ${formatRupiah(shippingCost.value)}`,
+            ...(appliedDiscount > 0 ? [`Diskon Voucher (${appliedCode}): -${formatRupiah(appliedDiscount)}`] : []),
             `*Total Bayar: ${formatRupiah(total)}*`,
             ``,
             `*Data Pengiriman:*`,
@@ -414,6 +481,8 @@ export function useBeranda(props) {
             subtotal: sub,
             shippingLabel: shippingLabel.value,
             shippingCost: shippingCost.value,
+            voucherCode: appliedCode || '',
+            discountAmount: appliedDiscount,
             grandTotal: total,
             items: cart.value.map((item) => ({ ...item })),
             whatsappHref: `https://wa.me/${adminWhatsapp.value}?text=${encodeURIComponent(waLines.join('\n'))}`,
@@ -428,7 +497,10 @@ export function useBeranda(props) {
     return {
         // cart/grind
         cart, selectedGrinds, syncProductGrindUI, addProduct, addCustomBlend,
-        decQty, incQty, removeItem, totalQty, subtotal, grandTotal, formError,
+        decQty, incQty, removeItem, totalQty, subtotal, discountAmount, grandTotal, formError,
+        // voucher
+        voucherCodeInput, appliedVoucher, voucherLoading, voucherError, voucherSuccess,
+        applyVoucher, removeVoucher,
         // blend
         blendArabica, blendGrind, blendRobusta, blendPrice, blendFlavor,
         blendSliderPct, blendSliderBg, syncBlendUI,

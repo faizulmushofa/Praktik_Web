@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\BatchApiController;
 use App\Http\Controllers\Api\PageApiController;
 use App\Http\Controllers\Api\QrVerificationController;
 use App\Http\Controllers\Api\ShippingController;
+use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\BatchQrController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
@@ -26,12 +27,15 @@ Route::apiResource('products', ProductController::class)->only(['index', 'show']
 Route::apiResource('batches', BatchApiController::class)->parameters(['batches' => 'kode'])->only(['index', 'show']);
 Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
 Route::post('qr/verify', [QrVerificationController::class, 'verify'])->name('api.qr.verify');
+Route::post('vouchers/validate', [VoucherController::class, 'validateVoucher'])->name('api.vouchers.validate');
 Route::get('shipping/destinations', [ShippingController::class, 'destinations'])->name('api.shipping.destinations');
 Route::post('shipping/cost', [ShippingController::class, 'cost'])->name('api.shipping.cost');
 
 Route::middleware('jwt.auth')->group(function (): void {
     Route::get('me', [AuthController::class, 'me'])->name('api.me');
     Route::get('my-stamps', [QrVerificationController::class, 'myStamps'])->name('api.qr.my-stamps');
+    Route::post('stamps/claim-voucher', [VoucherController::class, 'claimVoucher'])->name('api.stamps.claim-voucher');
+    Route::get('my-vouchers', [VoucherController::class, 'myVouchers'])->name('api.vouchers.my-vouchers');
     Route::apiResource('orders', OrderController::class)->only(['index', 'show']);
 });
 

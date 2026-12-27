@@ -164,7 +164,10 @@ class BatchApiController extends Controller
 
     public function show(string $kode): JsonResponse
     {
-        $batch = Batch::where('kode', strtoupper(trim($kode)))->first();
+        $trimmed = trim($kode);
+        $batch = ctype_digit($trimmed)
+            ? Batch::find((int) $trimmed)
+            : Batch::whereRaw('UPPER(kode) = ?', [strtoupper($trimmed)])->first();
 
         if (! $batch) {
             return response()->json([
@@ -172,8 +175,46 @@ class BatchApiController extends Controller
             ], 404);
         }
 
+        $timeline = collect($batch->timeline ?? [])
+            ->map(function (array $item) use ($batch): array {
+                $img = trim((string) ($item['image'] ?? ''));
+                if ($img !== '' && ! str_starts_with($img, 'http://') && ! str_starts_with($img, 'https://')) {
+                    $img = asset(ltrim($img, '/'));
+                }
+
+                return [
+                    'step' => (string) ($item['step'] ?? ''),
+                    'date' => (string) ($item['date'] ?? ''),
+                    'title' => (string) ($item['title'] ?? ''),
+                    'desc' => (string) ($item['desc'] ?? ''),
+                    'stats' => $item['stats'] ?? [],
+                    'image' => $img !== '' ? $img : $batch->thumbnail_url,
+                ];
+            })
+            ->values()
+            ->all();
+
+        if (count($timeline) < 5) {
+            $timeline[] = [
+                'step' => '05',
+                'date' => $batch->puncak_rasa ?: 'Siap Seduh',
+                'title' => '05. Tiba di Tangan Pelanggan',
+                'desc' => $batch->tahap_5_desc ?: 'Kemasan tiba dalam kondisi segar dan siap diseduh sesuai takaran roaster.',
+                'stats' => [
+                    'Tubruk: '.($batch->takaran_tubruk ?: '15g : 200ml'),
+                    'V60: '.($batch->takaran_barista ?: '1:15 (15g : 225ml)'),
+                ],
+                'image' => $batch->thumbnail_url,
+            ];
+        }
+
+        $payload = $batch->toArray();
+        $payload['timeline'] = $timeline;
+        $payload['flavor_notes'] = $batch->flavor_notes ?: ['Petik Merah', 'Clean Finish'];
+        $payload['scores'] = $this->normalizeScores($batch->scores);
+
         return response()->json([
-            'data' => $batch,
+            'data' => $payload,
         ], 200);
     }
 

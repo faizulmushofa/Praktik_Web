@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Batch;
 use App\Models\Order;
 use App\Models\User;
+use App\Models\Voucher;
 use App\Services\JwtService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,12 @@ class OrderController extends Controller
         'shipped',
         'delivered',
         'cancelled',
+        'diproses',
+        'dikirim',
+        'selesai',
     ];
+
+    private const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
     public function __construct(
         private JwtService $jwtService,
@@ -46,10 +52,14 @@ class OrderController extends Controller
     }
 
     /**
-     * Store a new order (supports guest checkout and automatically attaches user_id when a valid Bearer JWT is sent).
+     * Store a new order (supports web checkout, voucher redemption, and mobile checkout simulation).
      */
     public function store(Request $request): JsonResponse
     {
+        $authenticatedUser = $this->resolveOptionalJwtUser($request);
+
+        $this->normalizeMobileCheckoutInput($request, $authenticatedUser);
+
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:100'],
             'customer_phone' => ['required', 'string', 'max:20'],
@@ -58,6 +68,11 @@ class OrderController extends Controller
             'shipping_cost' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'courier' => ['nullable', 'string', 'max:60'],
             'estimated_arrival' => ['nullable', 'string', 'max:60'],
+            'payment_method' => ['nullable', 'string', 'in:qris,va,cod'],
+            'voucher_code' => ['nullable', 'string', 'max:50'],
+            'subtotal' => ['nullable', 'integer', 'min:0'],
+            'discount_amount' => ['nullable', 'integer', 'min:0'],
+            'total' => ['nullable', 'integer', 'min:0'],
             'source' => ['nullable', 'string', 'in:beranda,batch,web,mobile'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.name' => ['required', 'string', 'max:150'],
@@ -67,8 +82,6 @@ class OrderController extends Controller
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:50'],
             'items.*.batch_code' => ['nullable', 'string', 'max:30'],
         ]);
-
-        $authenticatedUser = $this->resolveOptionalJwtUser($request);
 
         $subtotal = 0;
         $batchQuantities = [];
@@ -101,15 +114,52 @@ class OrderController extends Controller
                 $batch->decrement('stock_remaining', $totalQty);
             }
 
+            $appliedVoucher = null;
+            $discountAmount = 0;
+
+            if (! empty($validated['voucher_code'])) {
+                $normalizedCode = strtoupper(trim((string) $validated['voucher_code']));
+                $appliedVoucher = Voucher::where('code', $normalizedCode)->lockForUpdate()->first();
+
+                if (! $appliedVoucher) {
+                    throw ValidationException::withMessages([
+                        'voucher_code' => ['Kode voucher tidak ditemukan.'],
+                    ]);
+                }
+
+                if ($appliedVoucher->isExpired()) {
+                    throw ValidationException::withMessages([
+                        'voucher_code' => ['Kode voucher ini sudah kedaluwarsa.'],
+                    ]);
+                }
+
+                if ($appliedVoucher->is_used) {
+                    throw ValidationException::withMessages([
+                        'voucher_code' => ['Kode voucher ini sudah pernah digunakan.'],
+                    ]);
+                }
+
+                if ($appliedVoucher->type === Voucher::TYPE_STAMP_REWARD) {
+                    if (! $authenticatedUser || (int) $appliedVoucher->user_id !== (int) $authenticatedUser->id) {
+                        throw ValidationException::withMessages([
+                            'voucher_code' => ['Voucher hadiah stempel ini hanya berlaku untuk akun pemiliknya.'],
+                        ]);
+                    }
+                }
+
+                $discountAmount = min($subtotal, (int) $appliedVoucher->discount_amount);
+            }
+
             $shippingCost = (int) ($validated['shipping_cost'] ?? 10000);
-            $grandTotal = $subtotal + $shippingCost;
-            $prefix = ($validated['source'] ?? 'web') === 'batch' ? '#ANM-B' : '#ANM-';
+            $grandTotal = max(0, $subtotal + $shippingCost - $discountAmount);
+            $isSimulatedCheckout = ! empty($validated['payment_method']);
 
-            do {
-                $invoiceNumber = $prefix.random_int(1000, 9999);
-            } while (Order::where('invoice_number', $invoiceNumber)->exists());
+            $invoiceNumber = $this->generateUniqueInvoiceNumber();
+            $trackingNumber = $isSimulatedCheckout ? $this->generateSimulatedTrackingNumber() : null;
+            $status = $isSimulatedCheckout ? 'diproses' : 'pending';
+            $courier = $validated['courier'] ?? ($isSimulatedCheckout ? 'J&T Express' : null);
 
-            return Order::create([
+            $order = Order::create([
                 'user_id' => $authenticatedUser?->id,
                 'invoice_number' => $invoiceNumber,
                 'customer_name' => $validated['customer_name'],
@@ -119,13 +169,25 @@ class OrderController extends Controller
                 'items' => $validated['items'],
                 'subtotal' => $subtotal,
                 'shipping_cost' => $shippingCost,
-                'courier' => $validated['courier'] ?? null,
-                'tracking_number' => null,
-                'estimated_arrival' => $validated['estimated_arrival'] ?? null,
+                'discount_amount' => $discountAmount,
+                'courier' => $courier,
+                'payment_method' => $validated['payment_method'] ?? null,
+                'voucher_code' => $appliedVoucher?->code,
+                'tracking_number' => $trackingNumber,
+                'estimated_arrival' => $validated['estimated_arrival'] ?? ($isSimulatedCheckout ? '2-3 hari kerja' : null),
                 'grand_total' => $grandTotal,
-                'status' => 'pending',
-                'source' => $validated['source'] ?? 'web',
+                'status' => $status,
+                'source' => $validated['source'] ?? ($isSimulatedCheckout ? 'mobile' : 'web'),
             ]);
+
+            if ($appliedVoucher && $appliedVoucher->type === Voucher::TYPE_STAMP_REWARD) {
+                $appliedVoucher->update([
+                    'is_used' => true,
+                    'used_at' => now(),
+                ]);
+            }
+
+            return $order;
         });
 
         return response()->json([
@@ -187,6 +249,64 @@ class OrderController extends Controller
             'message' => 'Pesanan berhasil diperbarui.',
             'data' => $order->fresh(),
         ], 200);
+    }
+
+    private function normalizeMobileCheckoutInput(Request $request, ?User $authenticatedUser): void
+    {
+        $merge = [];
+
+        if ($request->filled('shipping_address') && ! $request->filled('customer_address')) {
+            $merge['customer_address'] = trim((string) $request->input('shipping_address'));
+
+            if ($authenticatedUser) {
+                if (! $request->filled('customer_name')) {
+                    $merge['customer_name'] = $authenticatedUser->name;
+                }
+                if (! $request->filled('customer_phone')) {
+                    $merge['customer_phone'] = $authenticatedUser->phone ?: '-';
+                }
+                if (! $request->filled('customer_postal_code')) {
+                    $merge['customer_postal_code'] = '-';
+                }
+            }
+        }
+
+        if (is_array($request->input('items'))) {
+            $normalizedItems = array_map(static function ($item) {
+                if (is_array($item) && ! array_key_exists('qty', $item) && array_key_exists('quantity', $item)) {
+                    $item['qty'] = $item['quantity'];
+                }
+
+                return $item;
+            }, $request->input('items'));
+
+            $merge['items'] = $normalizedItems;
+        }
+
+        if ($merge !== []) {
+            $request->merge($merge);
+        }
+    }
+
+    private function generateUniqueInvoiceNumber(): string
+    {
+        $datePart = now()->format('Ymd');
+        $maxIndex = strlen(self::CODE_ALPHABET) - 1;
+
+        do {
+            $suffix = '';
+            for ($i = 0; $i < 4; $i++) {
+                $suffix .= self::CODE_ALPHABET[random_int(0, $maxIndex)];
+            }
+            $invoiceNumber = '#ANOM-'.$datePart.'-'.$suffix;
+        } while (Order::where('invoice_number', $invoiceNumber)->exists());
+
+        return $invoiceNumber;
+    }
+
+    private function generateSimulatedTrackingNumber(): string
+    {
+        return 'JP'.str_pad((string) random_int(0, 999999999), 9, '0', STR_PAD_LEFT);
     }
 
     private function findOrderByIdentifier(string $identifier): ?Order

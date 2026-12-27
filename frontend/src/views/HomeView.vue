@@ -601,6 +601,41 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
                                         </div>
                                     </div>
 
+                                    <div class="mt-4 pt-3.5 border-t border-[#ECEAE4]">
+                                        <form class="flex items-center gap-1.5" @submit.prevent="b.applyVoucher()">
+                                            <input
+                                                id="nota-voucher-input"
+                                                type="text"
+                                                v-model="b.voucherCodeInput.value"
+                                                :disabled="b.voucherLoading.value"
+                                                placeholder="Punya kode redeem?"
+                                                aria-label="Kode redeem voucher"
+                                                class="min-w-0 flex-1 px-3 py-2 rounded-lg border border-[#E5E4DF] bg-[#FAF9F6] text-xs uppercase text-[#141413] placeholder:normal-case placeholder:text-[#A3A19B] focus:outline-none focus:border-[#141413] transition-colors"
+                                            >
+                                            <button
+                                                type="submit"
+                                                id="nota-voucher-apply-btn"
+                                                :disabled="b.voucherLoading.value"
+                                                class="px-3 py-2 rounded-lg bg-[#141413] text-white text-xs font-bold hover:bg-[#2B2B29] transition-colors shrink-0 cursor-pointer disabled:opacity-50"
+                                            >
+                                                {{ b.voucherLoading.value ? '...' : 'Pakai' }}
+                                            </button>
+                                        </form>
+                                        <div v-if="b.appliedVoucher.value" class="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-emerald-700 font-semibold">
+                                            <span class="truncate">{{ b.voucherSuccess.value }}</span>
+                                            <button
+                                                type="button"
+                                                @click="b.removeVoucher()"
+                                                class="text-[#6B6A65] hover:text-red-600 underline shrink-0 cursor-pointer"
+                                            >
+                                                Hapus
+                                            </button>
+                                        </div>
+                                        <p v-else-if="b.voucherError.value" id="nota-voucher-error" class="mt-1.5 text-[11px] font-medium text-red-600">
+                                            {{ b.voucherError.value }}
+                                        </p>
+                                    </div>
+
                                     <div class="mt-4 pt-4 border-t border-[#ECEAE4] space-y-2 text-xs">
                                         <div class="flex items-center justify-between text-[#6B6A65]">
                                             <span>Subtotal</span>
@@ -609,6 +644,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
                                         <div class="flex items-center justify-between text-[#6B6A65]">
                                             <span id="nota-shipping-label">{{ b.shippingLabel.value }}</span>
                                             <span id="nota-shipping" class="font-semibold text-[#141413]">{{ b.formatRupiah(b.shippingCost.value) }}</span>
+                                        </div>
+                                        <div v-if="b.discountAmount.value > 0" class="flex items-center justify-between text-emerald-700">
+                                            <span>Diskon ({{ b.appliedVoucher.value?.code }})</span>
+                                            <span id="nota-discount" class="font-semibold">-{{ b.formatRupiah(b.discountAmount.value) }}</span>
                                         </div>
                                     </div>
 
@@ -918,6 +957,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown));
                     <div class="flex justify-between text-[#6B6A65]">
                         <span id="invoice-shipping-label">{{ b.invoice.value.shippingLabel }}</span>
                         <span id="invoice-shipping-cost" class="font-semibold text-[#141413]">{{ b.formatRupiah(b.invoice.value.shippingCost) }}</span>
+                    </div>
+                    <div v-if="b.invoice.value.discountAmount > 0" class="flex justify-between text-emerald-700">
+                        <span>Diskon Voucher ({{ b.invoice.value.voucherCode }})</span>
+                        <span id="invoice-discount" class="font-semibold">-{{ b.formatRupiah(b.invoice.value.discountAmount) }}</span>
                     </div>
                     <div class="flex justify-between pt-2 border-t border-[#ECEAE4] text-sm font-extrabold text-[#141413]">
                         <span>Total Pembayaran</span>

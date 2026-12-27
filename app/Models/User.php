@@ -52,4 +52,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(ProductCode::class, 'claimed_by_user_id');
     }
+
+    /**
+     * @return HasMany<Voucher, $this>
+     */
+    public function vouchers(): HasMany
+    {
+        return $this->hasMany(Voucher::class);
+    }
 }

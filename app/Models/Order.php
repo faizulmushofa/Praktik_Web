@@ -19,7 +19,10 @@ class Order extends Model
         'items',
         'subtotal',
         'shipping_cost',
+        'discount_amount',
         'courier',
+        'payment_method',
+        'voucher_code',
         'tracking_number',
         'estimated_arrival',
         'grand_total',
@@ -34,6 +37,7 @@ class Order extends Model
             'items' => 'array',
             'subtotal' => 'integer',
             'shipping_cost' => 'integer',
+            'discount_amount' => 'integer',
             'grand_total' => 'integer',
         ];
     }
