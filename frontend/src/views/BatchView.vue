@@ -37,11 +37,12 @@ async function load(slug) {
     }
 }
 
-if (!data.value) load(route.params.slug);
+const initialSlug = route.params.slug || (route.query.kode ? String(route.query.kode).toLowerCase() : undefined);
+if (!data.value) load(initialSlug);
 
 watch(
-    () => route.params.slug,
-    (slug) => load(slug)
+    () => [route.params.slug, route.query.kode],
+    ([slug, kode]) => load(slug || (kode ? String(kode).toLowerCase() : undefined))
 );
 
 // ---------------------------------------------------------------------------

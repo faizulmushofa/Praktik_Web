@@ -65,6 +65,7 @@ export const BatchesApi = {
     create: (payload, config = {}) => api.post('/batches', payload, config).then((r) => r.data),
     update: (kode, payload, config = {}) => api.post(`/batches/${encodeURIComponent(kode)}`, payload, config).then((r) => r.data),
     remove: (kode) => api.delete(`/batches/${encodeURIComponent(kode)}`).then((r) => r.data),
+    generateQr: (batchId, quantity) => api.post(`/batches/${encodeURIComponent(batchId)}/qr/generate`, { quantity }).then((r) => r.data),
 };
 
 export const AuthApi = {

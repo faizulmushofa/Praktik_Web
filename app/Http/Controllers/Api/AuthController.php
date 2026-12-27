@@ -52,6 +52,7 @@ class AuthController extends Controller
                 'email' => $user->email,
                 'phone' => $user->phone,
                 'role' => $user->role,
+                'stamps_count' => (int) ($user->stamps_count ?? 0),
             ],
         ]);
     }
@@ -112,6 +113,7 @@ class AuthController extends Controller
                 'email' => $user->email,
                 'phone' => $user->phone,
                 'role' => $user->role,
+                'stamps_count' => (int) ($user->stamps_count ?? 0),
             ],
         ], 201);
     }
@@ -131,6 +133,7 @@ class AuthController extends Controller
                 'email' => $user->email,
                 'phone' => $user->phone,
                 'role' => $user->role,
+                'stamps_count' => (int) ($user->stamps_count ?? 0),
             ],
         ]);
     }

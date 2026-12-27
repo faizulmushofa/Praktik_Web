@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BatchQrController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SeoShellController;
@@ -42,6 +43,10 @@ Route::get('/batch/{slug}', function (string $slug) {
     return app(SeoShellController::class)->batchShow($slug);
 })->where('slug', '[A-Za-z0-9\-]+')->name('spa.batch.show');
 
+Route::get('/verify/{unique_code}', [BatchQrController::class, 'redirectVerify'])
+    ->where('unique_code', '[A-Za-z0-9\-]+')
+    ->name('qr.verify.redirect');
+
 // Public utility pages (noindex) served by the SPA shell.
 Route::get('/login', [SpaShellController::class, 'login'])->name('login');
 Route::get('/register', [SpaShellController::class, 'register'])->name('register');
@@ -54,6 +59,8 @@ Route::middleware('panel.auth')->group(function (): void {
     Route::get('/panel/api-client', [SpaShellController::class, 'apiClient'])->name('spa.panel.api-client');
     Route::get('/swagger', [SpaShellController::class, 'swagger'])->name('spa.swagger');
     Route::get('/api/documentation', [SwaggerController::class, 'index'])->name('swagger.docs');
+    Route::post('/admin/batches/{batch}/qr/generate', [BatchQrController::class, 'generate'])->name('admin.batches.qr.generate');
+    Route::get('/admin/batches/{batch}/qr/print', [BatchQrController::class, 'print'])->name('admin.batches.qr.print');
 });
 
 /*

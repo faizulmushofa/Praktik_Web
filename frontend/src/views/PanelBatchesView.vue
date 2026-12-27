@@ -4,7 +4,7 @@ import { BatchesApi } from '../api';
 import { useAuth } from '../composables/useAuth';
 import { useSeo } from '../composables/useSeo';
 
-const { hydrate: hydrateAuth } = useAuth();
+const { state: authState, hydrate: hydrateAuth } = useAuth();
 
 useSeo({
     title: 'Kelola Batch & Paspor QR — Kopi Anom',
@@ -324,6 +324,36 @@ async function destroyBatch(batch) {
         await loadBatches();
     } catch (e) {
         validationErrors.value = [e?.response?.data?.message || 'Gagal menghapus batch.'];
+    }
+}
+
+function qrPrintHref(batch) {
+    const token = authState.token ? `?jwt_token=${encodeURIComponent(authState.token)}` : '';
+    return `/admin/batches/${encodeURIComponent(batch.id || batch.kode)}/qr/print${token}`;
+}
+
+async function generateQrStickers(batch) {
+    const defaultQty = Number(batch.stock_total || batch.stock_remaining || 20);
+    const input = prompt(`Masukkan jumlah stiker QR unik yang ingin dibuat untuk ${batch.kode}:`, String(defaultQty));
+    if (input === null) return;
+    const qty = Number(input);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 500) {
+        validationErrors.value = ['Jumlah stiker QR harus berupa angka bulat antara 1 sampai 500.'];
+        return;
+    }
+
+    validationErrors.value = [];
+    statusMessage.value = '';
+    try {
+        const res = await BatchesApi.generateQr(batch.id || batch.kode, qty);
+        statusMessage.value = res?.message || `Berhasil membuat ${qty} stiker QR unik untuk ${batch.kode}.`;
+        await loadBatches();
+        window.open(qrPrintHref(batch), '_blank', 'noopener');
+    } catch (e) {
+        const data = e?.response?.data;
+        validationErrors.value = data?.errors
+            ? Object.values(data.errors).flat()
+            : [data?.message || 'Gagal membuat stiker QR unik.'];
     }
 }
 
@@ -864,6 +894,29 @@ onMounted(() => {
                                 <p class="mt-1 text-xs text-[#6B6A65]">
                                     {{ batch.price_label }} &bull; {{ batch.stock_badge }} &bull; {{ batch.asal_kebun }} &bull; Air {{ batch.kadar_air }}
                                 </p>
+
+                                <div class="mt-3 p-2.5 rounded-2xl bg-[#FAF9F6] border border-[#EDE7DC] flex flex-wrap items-center justify-between gap-2">
+                                    <span class="text-[11px] font-bold text-[#4E4A43]">
+                                        Stiker QR Anti-Palsu: <strong class="text-[#141413]">{{ batch.product_codes_count ?? 0 }}</strong> kode
+                                    </span>
+                                    <div class="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            @click="generateQrStickers(batch)"
+                                            class="px-2.5 py-1 rounded-lg bg-[#141413] text-white text-[11px] font-bold hover:bg-[#2B2B29] transition cursor-pointer"
+                                        >
+                                            + Generate QR
+                                        </button>
+                                        <a
+                                            :href="qrPrintHref(batch)"
+                                            target="_blank"
+                                            rel="noopener"
+                                            class="px-2.5 py-1 rounded-lg border border-[#DED8CE] bg-white text-[#141413] text-[11px] font-bold hover:bg-[#EDE7DC] transition"
+                                        >
+                                            Cetak Stiker &nearr;
+                                        </a>
+                                    </div>
+                                </div>
 
                                 <form @submit.prevent="quickUpdateBatch(batch, $event)" class="mt-4 pt-4 border-t border-[#F1F0EC] grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                                     <input

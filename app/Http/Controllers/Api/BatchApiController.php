@@ -14,7 +14,7 @@ class BatchApiController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Batch::query()->latest('id');
+        $query = Batch::query()->withCount('productCodes')->latest('id');
 
         if (! $request->boolean('include_archived')) {
             $query->where('is_active', true);
