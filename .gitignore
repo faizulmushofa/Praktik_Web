@@ -15,6 +15,8 @@
 /auth.json
 /node_modules
 /public/build
+/public/spa
+/frontend/node_modules
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
@@ -28,3 +30,7 @@ Thumbs.db
 _legacy
 /aistudio_source/
 /public/assets/aistudio/
+/.postman/
+/postman/
+/public/*.html
+/public/beranda_preview.php

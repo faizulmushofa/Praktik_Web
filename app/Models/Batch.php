@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Batch extends Model
 {
@@ -44,6 +45,10 @@ class Batch extends Model
         'timeline',
     ];
 
+    protected $appends = [
+        'thumbnail_url',
+    ];
+
     protected function casts(): array
     {
         return [
@@ -57,5 +62,26 @@ class Batch extends Model
             'scores' => 'array',
             'timeline' => 'array',
         ];
+    }
+
+    public function getThumbnailUrlAttribute(): string
+    {
+        $thumb = trim((string) $this->thumbnail);
+        if ($thumb === '') {
+            return asset('images/arabica.jpeg');
+        }
+        if (str_starts_with($thumb, 'http://') || str_starts_with($thumb, 'https://')) {
+            return $thumb;
+        }
+
+        return asset(ltrim($thumb, '/'));
+    }
+
+    /**
+     * @return HasMany<ProductCode, $this>
+     */
+    public function productCodes(): HasMany
+    {
+        return $this->hasMany(ProductCode::class, 'batch_id');
     }
 }

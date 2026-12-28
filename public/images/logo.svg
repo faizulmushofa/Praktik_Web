@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="800" height="800" role="img" aria-label="Logo Kopi Anom">
+<title>Kopi Anom</title>
+<rect width="400" height="400" fill="#F7F5EC" stroke="none"/>
+<g fill="none" stroke="#161412" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M229.5 32.6 A170 170 0 1 1 170.5 32.6"/>
+<path d="M217.9 143.2 A74 74 0 0 1 268.6 187.3"/>
+<path d="M182.1 143.2 A74 74 0 0 0 131.4 187.3"/>
+<path d="M226.1 110.2 A108 108 0 0 1 300.1 174.5"/>
+<path d="M173.9 110.2 A108 108 0 0 0 99.9 174.5"/>
+<path d="M232.9 83.0 A136 136 0 0 1 326.1 164.1"/>
+<path d="M167.1 83.0 A136 136 0 0 0 73.9 164.1"/>
+<path d="M200 140 C184 122 216 106 200 88 C184 70 216 56 200 40"/>
+<ellipse cx="200" cy="232" rx="42" ry="52" fill="#9B1D3A" stroke="none"/>
+<circle cx="200" cy="194" r="4.5" fill="#161412" stroke="none"/>
+<path d="M177 218 Q179 202 190 195" stroke="#F7F5EC" stroke-width="4.2"/>
+<g><path d="M200 328 C205 280 260 228 330 222 C322 285 265 330 200 328 Z" fill="#F7F5EC"/>
+<path d="M212 302 C235 275 265 255 298 245"/></g>
+<g transform="translate(400,0) scale(-1,1)"><path d="M200 328 C205 280 260 228 330 222 C322 285 265 330 200 328 Z" fill="#F7F5EC"/>
+<path d="M212 302 C235 275 265 255 298 245"/></g>
+</g>
+</svg>

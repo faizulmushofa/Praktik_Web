@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\AdminRoleMiddleware;
+use App\Http\Middleware\JwtAuthMiddleware;
+use App\Http\Middleware\PanelAuthMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -13,7 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->encryptCookies(except: ['kopi_anom_token']);
+        $middleware->alias([
+            'jwt.auth' => JwtAuthMiddleware::class,
+            'jwt.admin' => AdminRoleMiddleware::class,
+            'panel.auth' => PanelAuthMiddleware::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
